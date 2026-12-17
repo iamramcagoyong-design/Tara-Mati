@@ -81,7 +81,20 @@ categoryCards.forEach(card => {
   });
 });
 
-// Initialize: render all listings if grid exists
+// Initialize the grid using the category in the URL, when provided.
 if (listingsGrid) {
-  listingsReady.then(() => renderListings(getAllListings(), listingsGrid));
+  listingsReady.then(() => {
+    const requestedCategory = new URLSearchParams(window.location.search).get("category")
+      || window.location.hash.slice(1);
+    const activeCategoryButton = Array.from(filterButtons)
+      .find(button => button.dataset.filter === requestedCategory);
+
+    if (activeCategoryButton) {
+      filterButtons.forEach(button => button.classList.toggle("active", button === activeCategoryButton));
+    }
+
+    const category = activeCategoryButton ? activeCategoryButton.dataset.filter : "all";
+    const listings = category === "all" ? getAllListings() : filterByCategory(category);
+    renderListings(listings, listingsGrid);
+  });
 }

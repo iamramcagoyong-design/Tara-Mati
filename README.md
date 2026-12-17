@@ -12,7 +12,7 @@ Tara Mati! is a modern web application for discovering tourist destinations, loc
 - **Tourist Dashboard** for managing saved places and exploring approved listings
 - **Business-owner Dashboard** for managing listings and tracking review status
 - **Admin Dashboard** for managing listings, accounts, business verification, and support messages
-- Inline BIR and government-ID previews in the admin dashboard; files are stored as private database blobs
+- Inline BIR and government-ID previews in the admin dashboard
 - Contact form messages for problems and feedback, delivered to the admin inbox
 - **SQLite database** with user and listing storage
 - **Responsive design** for desktop, tablet, and mobile
@@ -94,6 +94,7 @@ tara-mati/
 
    For PowerShell, for example:
    ```
+   Set-Location "pathfile"
    $env:ADMIN_EMAIL = "admin@example.com"
    $env:ADMIN_PASSWORD = "use-a-unique-password"
    $env:ADMIN_NAME = "Site Administrator"
@@ -101,32 +102,14 @@ tara-mati/
    Remove-Item Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD, Env:ADMIN_NAME
    ```
 
+   The script creates an account with the `admin` role and stores the password as a scrypt hash, not plaintext. Use a valid email, a password 8-128 characters long, and a name of at least 2 characters. The repository does not include a shared default admin password. Create the account against the same SQLite database the app will use; if you deploy a fresh database, create an admin there too.
+
    In development, the server creates a private session key under the ignored `data/private/` directory and reuses it across restarts. For production, set a persistent, private `SESSION_SECRET` before starting the server.
 
 4. Start the server:
    ```
    npm start
    ```
-
-### Shared online database with Turso
-
-The app uses local SQLite unless both `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set. When configured, the Express server connects to Turso and stores accounts, listings, favorites, support messages, and protected business-verification documents there. Keep the token server-side; never put it in frontend code or commit it.
-
-To migrate the current local database:
-
-1. Create a Turso **libSQL** database (the default SQLite-compatible database type) and create an authentication token. Do not use the newer `--tursodb` engine with this app's libSQL client.
-2. Copy `.env.example` to `.env`, then set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the values from Turso. Keep `.env` private; it is ignored by Git.
-3. Stop the local server and back up the `data` folder. Ensure the Turso database is empty; the migration command creates its schema and refuses to merge into an already populated database.
-4. Run `npm run db:migrate:turso`. It copies the local users (including password hashes), listings, saved places, contact messages, and verification files into Turso. The source SQLite database and files are left unchanged. If the local database or verification folder is stored elsewhere, set `LOCAL_DATABASE_PATH` or `LOCAL_DOCUMENTS_PATH` in `.env`.
-5. To run locally against SQLite again, remove or blank both Turso variables. With both set, the app uses Turso instead of the local database.
-
-The current SQLite file and any legacy verification uploads are local-only until this migration succeeds. After migrating, all devices must use the same deployed site URL to share accounts and data. A new device should sign in again; local session cookies are not migrated.
-
-### Deploying on Render
-
-The included `render.yaml` configures a free Render web service from the `ram` branch. Connect the GitHub repository as a Blueprint and provide `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` as private service environment variables. Render generates `SESSION_SECRET` for the deployed app. The Render free service can sleep while idle; application data remains in Turso. Free-service availability and Turso quotas/limits apply.
-
-Business verification documents are stored as BLOBs in the same private database and are returned only through the admin-protected preview API. Do not commit the local database, `.env`, or verification files.
 
 ### Demo Accounts
 
@@ -170,7 +153,6 @@ After starting the server, open your browser and go to:
 
 - `npm start` — Start the Express server
 - `npm run db:init` — Create database tables
-- `npm run db:migrate:turso` — Migrate the local SQLite database and verification files to an empty Turso database
 - `npm run admin:create` — Create an administrator from environment variables
 
 ## Note

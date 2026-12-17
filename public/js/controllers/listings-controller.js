@@ -12,8 +12,13 @@ const listingsGrid = document.getElementById("listingsGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const categoryCards = document.querySelectorAll(".category-card");
 
+const requestedCategory = new URLSearchParams(window.location.search).get("category")
+  || window.location.hash.slice(1);
+const hasRequestedCategory = Array.from(filterButtons)
+  .some(button => button.dataset.filter === requestedCategory);
+
 // Current filter/sort state
-let currentCategory = "all";
+let currentCategory = hasRequestedCategory ? requestedCategory : "all";
 let currentSort = "name"; // default sort
 
 /**
@@ -57,6 +62,7 @@ async function init() {
 
   // Category filter buttons
   filterButtons.forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === currentCategory);
     btn.addEventListener("click", handleFilterChange);
   });
 

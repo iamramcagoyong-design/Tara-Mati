@@ -24,17 +24,17 @@ async function main() {
     throw new Error("ADMIN_NAME must be at least 2 characters.");
   }
 
-  const db = await initializeDatabase();
+  const db = initializeDatabase();
   try {
     const salt = crypto.randomBytes(16).toString("hex");
     const hash = await scrypt(password, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 });
-    await db.prepare(`
+    db.prepare(`
       INSERT INTO users (email, password_hash, full_name, role)
       VALUES (?, ?, ?, 'admin')
     `).run(email.trim().toLowerCase(), `scrypt$${salt}$${hash.toString("hex")}`, fullName.trim());
     console.log(`Administrator account created for ${email.trim().toLowerCase()}.`);
   } finally {
-    await db.close();
+    db.close();
   }
 }
 

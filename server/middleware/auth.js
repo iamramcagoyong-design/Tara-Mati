@@ -85,26 +85,22 @@ function readSessionUserId(req) {
   }
 }
 
-async function requireSession(req, res, next) {
+function requireSession(req, res, next) {
   const userId = readSessionUserId(req);
   if (!userId) {
     return res.status(401).json({ success: false, message: "Please sign in to continue." });
   }
 
-  try {
-    const user = await req.app.locals.db.prepare(
-      "SELECT id, email, full_name, role, business_name, verification_status FROM users WHERE id = ?"
-    ).get(userId);
-    if (!user) {
-      clearSessionCookie(res);
-      return res.status(401).json({ success: false, message: "Your session is no longer valid." });
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    next(error);
+  const user = req.app.locals.db.prepare(
+    "SELECT id, email, full_name, role, business_name, verification_status FROM users WHERE id = ?"
+  ).get(userId);
+  if (!user) {
+    clearSessionCookie(res);
+    return res.status(401).json({ success: false, message: "Your session is no longer valid." });
   }
+
+  req.user = user;
+  next();
 }
 
 function requireAdmin(req, res, next) {
