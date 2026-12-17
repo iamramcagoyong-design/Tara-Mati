@@ -87,6 +87,8 @@ function openListingDialog(listing) {
       phone: listing.phone,
       email: listing.email,
       image: listing.image,
+      latitude: listing.latitude,
+      longitude: listing.longitude,
       description: listing.description
     }).forEach(([name, value]) => { form.elements[name].value = value || ""; });
   }
@@ -110,6 +112,8 @@ document.getElementById("ownerListingForm").addEventListener("submit", async eve
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form).entries());
   values.price = Number(values.price);
+  values.latitude = values.latitude === "" ? null : Number(values.latitude);
+  values.longitude = values.longitude === "" ? null : Number(values.longitude);
   const listingId = document.getElementById("ownerListingId").value;
   try {
     await api(listingId ? `/api/business/listings/${listingId}` : "/api/listings", {

@@ -27,6 +27,7 @@ function initializeDatabase() {
       full_name TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'tourist',
       business_name TEXT,
+      business_category TEXT,
       business_phone TEXT,
       business_email TEXT,
       bir_document TEXT,
@@ -48,6 +49,8 @@ function initializeDatabase() {
       email TEXT,
       rating REAL DEFAULT 0,
       status TEXT NOT NULL DEFAULT 'pending',
+      latitude REAL,
+      longitude REAL,
       user_id INTEGER,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -67,6 +70,8 @@ function initializeDatabase() {
       user_id INTEGER NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending',
       admin_notes TEXT,
+      latitude REAL,
+      longitude REAL,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -92,12 +97,27 @@ function initializeDatabase() {
     );
   `);
 
+  const listingColumns = new Set(db.pragma("table_info(listings)").map(column => column.name));
+  if (!listingColumns.has("latitude")) db.exec("ALTER TABLE listings ADD COLUMN latitude REAL");
+  if (!listingColumns.has("longitude")) db.exec("ALTER TABLE listings ADD COLUMN longitude REAL");
+
+  const submissionColumns = new Set(db.pragma("table_info(submissions)").map(column => column.name));
+  if (!submissionColumns.has("latitude")) db.exec("ALTER TABLE submissions ADD COLUMN latitude REAL");
+  if (!submissionColumns.has("longitude")) db.exec("ALTER TABLE submissions ADD COLUMN longitude REAL");
+
+  const setVerifiedCoordinate = db.prepare("UPDATE listings SET latitude = ?, longitude = ? WHERE name = ? AND latitude IS NULL AND longitude IS NULL");
+  setVerifiedCoordinate.run(6.9567992, 126.2075388, "Mati Public Market");
+  setVerifiedCoordinate.run(6.9442424, 126.2483375, "Subangan Museum");
+
   const userColumns = new Set(db.pragma("table_info(users)").map(column => column.name));
   if (!userColumns.has("bir_document")) {
     db.exec("ALTER TABLE users ADD COLUMN bir_document TEXT");
   }
   if (!userColumns.has("government_id_document")) {
     db.exec("ALTER TABLE users ADD COLUMN government_id_document TEXT");
+  }
+  if (!userColumns.has("business_category")) {
+    db.exec("ALTER TABLE users ADD COLUMN business_category TEXT");
   }
   if (!userColumns.has("verification_status")) {
     db.exec("ALTER TABLE users ADD COLUMN verification_status TEXT NOT NULL DEFAULT 'not_required'");

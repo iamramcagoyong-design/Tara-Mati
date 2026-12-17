@@ -14,9 +14,8 @@
   <!-- Navigation -->
   <nav class="navbar">
     <div class="container">
-      <a href="index.html" class="navbar-brand">
-        <div class="brand-icon">TM</div>
-        <span>Tara Mati!</span>
+      <a href="index.html" class="navbar-brand" aria-label="Tara Mati! Discover Mati City">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
       </a>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
@@ -29,60 +28,92 @@
   </nav>
 
   <!-- Register Page -->
-  <section class="auth-page">
+  <section class="auth-page register-page">
     <div class="container">
       <div class="auth-card">
+        <img class="auth-logo" src="images/tara-mati-mark.svg" alt="" aria-hidden="true">
         <h2>Create Account</h2>
-        <p>Create a tourist account or register as a business owner to submit listings.</p>
+        <p>Choose how you would like to use Tara Mati!</p>
         <div id="authMessage" class="auth-message" role="alert" aria-live="polite"></div>
 
+        <fieldset class="role-picker">
+          <legend>Account Type</legend>
+          <div class="role-grid">
+            <label class="role-card is-selected">
+              <input type="radio" name="accountRole" value="tourist" checked>
+              <span class="role-icon" aria-hidden="true">⌖</span>
+              <span class="role-copy"><strong>Tourist</strong><small>Explore Mati's beautiful destinations and discover local businesses.</small></span>
+            </label>
+            <label class="role-card">
+              <input type="radio" name="accountRole" value="business_owner">
+              <span class="role-icon" aria-hidden="true">▣</span>
+              <span class="role-copy"><strong>Business Owner</strong><small>Promote your business and reach more visitors in Mati City.</small></span>
+            </label>
+          </div>
+        </fieldset>
+
         <form id="registerForm" novalidate>
-          <div class="form-group">
+          <input type="hidden" id="role" name="role" value="tourist">
+
+          <div class="floating-field">
+            <input type="text" id="fullName" name="fullName" required autocomplete="name" aria-describedby="fullNameError" placeholder=" ">
             <label for="fullName">Full Name</label>
-            <input type="text" id="fullName" name="fullName" required placeholder="Juan Dela Cruz">
             <span class="error-message" id="fullNameError"></span>
           </div>
 
-          <div class="form-group">
+          <div class="floating-field">
+            <input type="email" id="email" name="email" required autocomplete="email" aria-describedby="emailError" placeholder=" ">
             <label for="email">Email Address</label>
-            <input type="email" id="email" name="email" required placeholder="you@example.com">
             <span class="error-message" id="emailError"></span>
           </div>
 
-          <div class="form-group">
-            <label for="role">Account type</label>
-            <select id="role" name="role" required>
-              <option value="tourist" selected>Tourist</option>
-              <option value="business_owner">Business owner</option>
-            </select>
-          </div>
-
-          <div class="form-group" id="businessNameGroup" hidden>
-            <label for="businessName">Business Name (Optional)</label>
-            <input type="text" id="businessName" name="businessName" placeholder="Your business name">
-          </div>
-
-          <div class="form-group" id="verificationDocumentsGroup" hidden>
-            <label for="birDocument">BIR Certificate of Registration (BIR Form 2303)</label>
-            <input id="birDocument" name="birDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
-            <small>Required for business-owner accounts. PDF, JPG, or PNG; maximum 5 MB.</small>
-
-            <label for="governmentId" class="verification-id-label">Valid government-issued ID</label>
-            <input id="governmentId" name="governmentId" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
-            <small>PDF, JPG, or PNG; maximum 5 MB.</small>
-            <small>Documents are stored privately and reviewed by an administrator. Listings can be submitted after verification.</small>
-          </div>
-
-          <div class="form-group">
+          <div class="floating-field password-field">
+            <input type="password" id="password" name="password" required autocomplete="new-password" aria-describedby="passwordError" placeholder=" ">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required placeholder="At least 8 characters">
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false"><span class="toggle-show">Show</span><span class="toggle-hide">Hide</span></button>
             <span class="error-message" id="passwordError"></span>
           </div>
 
-          <div class="form-group">
+          <div class="floating-field password-field">
+            <input type="password" id="confirmPassword" name="confirmPassword" required autocomplete="new-password" aria-describedby="confirmPasswordError" placeholder=" ">
             <label for="confirmPassword">Confirm Password</label>
-            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Re-enter password">
+            <button type="button" class="password-toggle" id="confirmPasswordToggle" aria-label="Show confirm password" aria-pressed="false"><span class="toggle-show">Show</span><span class="toggle-hide">Hide</span></button>
             <span class="error-message" id="confirmPasswordError"></span>
+          </div>
+
+          <div id="businessFields" class="business-fields" hidden>
+            <div class="approval-note">Business listings submitted through Tara Mati! may require administrator approval before becoming publicly visible.</div>
+
+            <div class="floating-field">
+              <input type="text" id="businessName" name="businessName" autocomplete="organization" placeholder=" ">
+              <label for="businessName">Business Name</label>
+            </div>
+
+            <div class="floating-field">
+              <select id="businessCategory" name="businessCategory">
+                <option value="" selected disabled></option>
+                <option value="restaurant">Restaurant</option>
+                <option value="accommodation">Accommodation</option>
+                <option value="tourist-spot">Tourist Spot</option>
+                <option value="shopping">Shopping</option>
+                <option value="nightlife">Nightlife</option>
+                <option value="service">Service</option>
+              </select>
+              <label for="businessCategory">Business Category</label>
+            </div>
+
+            <div id="verificationDocumentsGroup" class="verification-documents">
+              <div class="form-group">
+                <label for="birDocument">BIR Certificate of Registration</label>
+                <input id="birDocument" name="birDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                <small>PDF, JPG, or PNG; maximum 5 MB.</small>
+              </div>
+              <div class="form-group">
+                <label for="governmentId">Valid government-issued ID</label>
+                <input id="governmentId" name="governmentId" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                <small>PDF, JPG, or PNG; maximum 5 MB.</small>
+              </div>
+            </div>
           </div>
 
           <button type="submit" class="btn-submit">Create Account</button>
@@ -90,7 +121,7 @@
 
         <div class="auth-footer">
           <p>Already have an account? <a href="login.html">Login</a></p>
-          <p style="margin-top: 1rem;"><a href="index.html">← Back to Home</a></p>
+          <p><a href="index.html">← Back to Home</a></p>
         </div>
       </div>
     </div>
@@ -117,7 +148,7 @@
     </div>
   </footer>
 
+  <script type="module" src="js/navbar.js"></script>
   <script type="module" src="js/auth.js"></script>
-
 </body>
 </html>

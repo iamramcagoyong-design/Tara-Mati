@@ -155,3 +155,15 @@ After starting the server, open your browser and go to:
 ## Note
 
 This project uses sample data for demonstration. Any sample listings are placeholders and not verified businesses.
+
+## UI Enhancements
+- Mati tourism-inspired SVG logo and compact mark
+- Compact login and registration cards with floating labels
+- Tourist and Business Owner public registration roles
+- Shared responsive hamburger navigation with role-aware menu links
+
+## Interactive Maps
+- Listing Details pages use Leaflet and OpenStreetMap for listing-specific maps.
+- The Listings page provides List and Map views for approved listings.
+- Administrators and permitted Business Owners can enter optional latitude and longitude values.
+- Listings without verified coordinates show a clear unavailable-location message instead of inaccurate map markers.

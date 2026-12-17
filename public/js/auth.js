@@ -3,6 +3,23 @@ const isRegistration = form.id === "registerForm";
 const message = document.getElementById("authMessage");
 const roleSelect = document.getElementById("role");
 
+function setupPasswordToggle(inputId, toggleId) {
+  const input = document.getElementById(inputId);
+  const toggle = document.getElementById(toggleId);
+  if (!input || !toggle) return;
+  toggle.addEventListener("click", () => {
+    const visible = input.type === "text";
+    input.type = visible ? "password" : "text";
+    toggle.classList.toggle("is-visible", !visible);
+    toggle.setAttribute("aria-pressed", String(!visible));
+    toggle.setAttribute("aria-label", visible ? "Show password" : "Hide password");
+    input.focus();
+  });
+}
+
+setupPasswordToggle("password", "passwordToggle");
+setupPasswordToggle("confirmPassword", "confirmPasswordToggle");
+
 function getUserDestination(user) {
   if (user.role === "admin") return "/admin";
   if (user.role === "business_owner") {
@@ -15,23 +32,44 @@ function getUserDestination(user) {
 }
 
 if (roleSelect) {
-  const businessNameGroup = document.getElementById("businessNameGroup");
+  const roleInputs = document.querySelectorAll('input[name="accountRole"]');
+  const roleCards = document.querySelectorAll(".role-card");
+  const businessFields = document.getElementById("businessFields");
   const businessNameInput = document.getElementById("businessName");
+  const businessCategoryInput = document.getElementById("businessCategory");
   const verificationDocumentsGroup = document.getElementById("verificationDocumentsGroup");
   const birDocumentInput = document.getElementById("birDocument");
   const governmentIdInput = document.getElementById("governmentId");
-  const updateBusinessNameVisibility = () => {
-    const isBusinessOwner = roleSelect.value === "business_owner";
-    businessNameGroup.hidden = !isBusinessOwner;
-    businessNameInput.disabled = !isBusinessOwner;
-    verificationDocumentsGroup.hidden = !isBusinessOwner;
-    birDocumentInput.disabled = !isBusinessOwner;
-    governmentIdInput.disabled = !isBusinessOwner;
-    birDocumentInput.required = isBusinessOwner;
-    governmentIdInput.required = isBusinessOwner;
+
+  const updateRole = () => {
+    const checked = document.querySelector('input[name="accountRole"]:checked');
+    const isBusinessOwner = checked?.value === "business_owner";
+    roleSelect.value = isBusinessOwner ? "business_owner" : "tourist";
+    if (businessFields) businessFields.hidden = !isBusinessOwner;
+    if (businessNameInput) {
+      businessNameInput.disabled = !isBusinessOwner;
+      businessNameInput.required = isBusinessOwner;
+    }
+    if (businessCategoryInput) {
+      businessCategoryInput.disabled = !isBusinessOwner;
+      businessCategoryInput.required = isBusinessOwner;
+    }
+    if (verificationDocumentsGroup) verificationDocumentsGroup.hidden = !isBusinessOwner;
+    if (birDocumentInput) {
+      birDocumentInput.disabled = !isBusinessOwner;
+      birDocumentInput.required = isBusinessOwner;
+    }
+    if (governmentIdInput) {
+      governmentIdInput.disabled = !isBusinessOwner;
+      governmentIdInput.required = isBusinessOwner;
+    }
+    roleCards.forEach(card => {
+      card.classList.toggle("is-selected", card.querySelector("input")?.checked);
+    });
   };
-  roleSelect.addEventListener("change", updateBusinessNameVisibility);
-  updateBusinessNameVisibility();
+
+  roleInputs.forEach(input => input.addEventListener("change", updateRole));
+  updateRole();
 }
 
 form.addEventListener("submit", async event => {

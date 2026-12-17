@@ -113,3 +113,55 @@ This log records honest descriptions of AI assistance and actual changes made du
 **What I changed or rejected, and why:** I verified each activity ZIP contains the correct version. I did not claim untested features as working; functionality that required the backend was implemented in Activity 5/6 and will be tested there.
 
 **What I learned:** Careful verification (syntax checks, link checks, file existence) is essential before delivery. Each activity ZIP must contain the version of the project as of that activity.
+
+---
+
+## Entry 9 - Interactive Leaflet and OpenStreetMap Integration
+
+**Date / Activity:** 2026-12-18 / Listing and site-wide mapping
+
+**What I asked the AI:** "Add Leaflet/OpenStreetMap integration for listing details and all approved listings, including coordinate database support and administrator editing."
+
+**What it gave me:** Leaflet 1.9.4 was integrated with OpenStreetMap attribution, listing detail maps, an all-listings Map View, coordinate-aware directions, and optional coordinate fields in admin and business-owner listing forms.
+
+**What I changed or rejected, and why:** I added safe database migrations instead of recreating the database. I did not invent coordinates for existing attractions or businesses; records without coordinates show fallback messages until verified coordinates are entered.
+
+**What I learned:** Coordinate support must be implemented through the database migration, public API, listing model, detail map, all-listings map, and listing form handlers to keep every map path consistent.
+
+---
+
+## Entry 10 - Listing Details Action Highlight State
+
+**Date / Activity:** 2026-12-18 / Listing Details UI
+
+**What I asked the AI:** "Fix the Listing Details action buttons so one clicked action remains selected while preserving directions, calling, saving, and back navigation."
+
+**What it gave me:** A shared `.is-selected` state in `listing-details.js`, consistent white outlined default styles, and blue selected styles.
+
+**What I changed or rejected, and why:** I did not replace the existing Save to My Places API behavior or the listings route. Directions and phone actions were connected to the loaded listing data; navigation remains native or external rather than artificially delayed.
+
+---
+
+## Entry 10 - Listing Details Blank Map Diagnosis and Fix
+
+**Date / Activity:** 2026-12-18 / Leaflet and OpenStreetMap troubleshooting
+
+**What I asked the AI:** "Find and fix why the Listing Details map is blank."
+
+**What I found:** The map container was valid and Leaflet initialization existed, but all existing listing records had null latitude and longitude values. The initializer therefore showed the fallback instead of initializing with fake coordinates. Leaflet assets were also CDN-dependent.
+
+**What I changed:** Leaflet 1.9.4 is now served locally. Listing maps validate coordinate ranges, remove duplicate instances, use the official OpenStreetMap tile URL, add a listing marker and popup, and invalidate Leaflet size after rendering. Verified OSM coordinates were added only for Mati Public Market and Subangan Museum.
+
+**What I learned:** A blank Leaflet container can indicate missing business data rather than missing CSS or JavaScript. Coordinate verification must precede marker creation.
+
+---
+
+## Entry 11 - Blank Listing Map Root-Cause Fix
+
+**Date / Activity:** 2026-12-18 / Listing Details map diagnosis
+
+**What I found:** The map was blank because every existing listing had null latitude and longitude values. The container and Leaflet code existed, but initializing a real marker without verified coordinates would be incorrect.
+
+**What I changed:** Leaflet is now served locally; the listing detail initializer validates ranges, removes duplicate maps, loads the official OpenStreetMap tile URL, shows attribution, creates a listing-specific marker and popup, and calls invalidateSize. OSM-derived coordinates were added for Mati Public Market and Subangan Museum only.
+
+**What I verified:** Leaflet JavaScript and CSS returned HTTP 200, an official OSM tile returned HTTP 200, the API returned coordinates for the two verified listings, and Public Market, Subangan, Dahican, and Listings routes returned HTTP 200. Unknown listings retain a coordinate fallback.

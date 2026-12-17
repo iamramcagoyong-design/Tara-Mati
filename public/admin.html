@@ -9,8 +9,7 @@
 <body class="admin-page">
   <header class="admin-topbar">
     <a href="/admin" class="navbar-brand">
-      <span class="brand-icon">TM</span>
-      <span>Tara Mati! <small>Admin</small></span>
+      <img class="dashboard-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
     </a>
     <nav class="dashboard-navigation" aria-label="Main navigation">
       <a class="dashboard-nav-link" href="/">Home</a>
@@ -142,6 +141,8 @@
             </select>
           </label>
           <label>Image path<input name="image" maxlength="240" placeholder="images/example.jpg"></label>
+          <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="Leave blank if unknown"></label>
+          <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="Leave blank if unknown"></label>
           <label class="admin-form-wide">Description<textarea name="description" rows="4" maxlength="2000"></textarea></label>
         </div>
         <div class="admin-dialog-actions">

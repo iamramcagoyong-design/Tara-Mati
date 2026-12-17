@@ -5,6 +5,11 @@ const listingId = Number.parseInt(params.get("listing") || "0", 10);
 const favoriteButton = document.getElementById("saveFavoriteButton");
 const favoriteSignInPrompt = document.getElementById("favoriteSignInPrompt");
 const favoriteStatus = document.getElementById("favoriteStatus");
+const directionsButton = document.getElementById("directionsButton");
+const callButton = document.getElementById("callButton");
+const backButton = document.getElementById("backButton");
+const listingActions = [directionsButton, callButton, favoriteButton, backButton].filter(Boolean);
+let listingLeafletMap = null;
 
 async function api(url, options = {}) {
   const response = await fetch(url, {
@@ -66,12 +71,95 @@ favoriteButton.addEventListener("click", async () => {
   }
 });
 
+function setSelectedAction(selectedButton) {
+  listingActions.forEach(button => {
+    button.classList.toggle("is-selected", button === selectedButton);
+    if (button.tagName === "BUTTON") {
+      button.setAttribute("aria-pressed", button === selectedButton ? "true" : "false");
+    }
+  });
+}
+
+listingActions.forEach(button => {
+  button.addEventListener("click", () => setSelectedAction(button));
+});
+
+function escapeMapText(value) {
+  const element = document.createElement("div");
+  element.textContent = String(value ?? "");
+  return element.innerHTML;
+}
+
+function initializeListingMap(listing) {
+  const mapElement = document.getElementById("listingMap");
+  const fallback = document.getElementById("listingMapFallback");
+  const latitude = Number(listing.latitude);
+  const longitude = Number(listing.longitude);
+  const hasValidCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude)
+    && latitude >= -90 && latitude <= 90
+    && longitude >= -180 && longitude <= 180;
+
+  if (!mapElement || !hasValidCoordinates) {
+    if (listingLeafletMap) {
+      listingLeafletMap.off();
+      listingLeafletMap.remove();
+      listingLeafletMap = null;
+    }
+    if (mapElement) mapElement.hidden = true;
+    if (fallback) {
+      fallback.textContent = "Map location is currently unavailable. Verified coordinates are needed for this listing.";
+      fallback.hidden = false;
+    }
+    return;
+  }
+
+  if (typeof L === "undefined") {
+    if (fallback) {
+      fallback.textContent = "The interactive map could not load. Please check your connection and try again.";
+      fallback.hidden = false;
+    }
+    if (mapElement) mapElement.hidden = true;
+    return;
+  }
+
+  if (listingLeafletMap) {
+    listingLeafletMap.off();
+    listingLeafletMap.remove();
+  }
+
+  if (fallback) fallback.hidden = true;
+  mapElement.hidden = false;
+
+  listingLeafletMap = L.map(mapElement, { zoomControl: true, attributionControl: true })
+    .setView([latitude, longitude], 15);
+
+  const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
+  tileLayer.on("tileerror", () => {
+    if (fallback) {
+      fallback.textContent = "The map tiles could not load. Please check your internet connection.";
+      fallback.hidden = false;
+    }
+  });
+  tileLayer.addTo(listingLeafletMap);
+
+  L.marker([latitude, longitude]).addTo(listingLeafletMap)
+    .bindPopup(`<strong>${escapeMapText(listing.name)}</strong><br>${escapeMapText(listing.location || "Mati City")}`)
+    .openPopup();
+
+  window.requestAnimationFrame(() => listingLeafletMap?.invalidateSize());
+  window.setTimeout(() => listingLeafletMap?.invalidateSize(), 250);
+}
+
 listingsReady.then(() => {
   const listing = getListingById(listingId);
   if (!listing) {
     document.getElementById("listingName").textContent = "Listing not found";
     return;
   }
+
   document.getElementById("listingName").textContent = listing.name;
   document.getElementById("listingCategory").textContent = listing.category.toUpperCase();
   document.getElementById("listingLocation").textContent = `📍 ${listing.location}`;
@@ -80,7 +168,25 @@ listingsReady.then(() => {
   document.getElementById("listingPhone").textContent = listing.phone || "N/A";
   document.getElementById("listingEmail").textContent = listing.email || "N/A";
   document.getElementById("listingRating").textContent = `⭐ ${listing.rating}`;
-  document.getElementById("mapListingName").textContent = listing.name;
+  initializeListingMap(listing);
+
+  directionsButton?.addEventListener("click", () => {
+    const hasCoordinates = Number.isFinite(Number(listing.latitude)) && Number.isFinite(Number(listing.longitude));
+    const destination = hasCoordinates
+      ? `${Number(listing.latitude)},${Number(listing.longitude)}`
+      : encodeURIComponent(`${listing.name}, ${listing.location}, Mati City, Davao Oriental, Philippines`);
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, "_blank", "noopener,noreferrer");
+  });
+
+  if (listing.phone) {
+    callButton?.addEventListener("click", () => {
+      window.location.href = `tel:${listing.phone.replace(/[^+0-9]/g, "")}`;
+    });
+  } else if (callButton) {
+    callButton.disabled = true;
+    callButton.textContent = "Phone unavailable";
+  }
+
   document.title = `${listing.name} - Tara Mati!`;
   initializeFavoriteButton();
 });

@@ -9,7 +9,7 @@
 <body class="admin-page business-dashboard-page">
   <header class="admin-topbar">
     <a href="/business-dashboard" class="navbar-brand">
-      <span class="brand-icon">TM</span>
+      <img class="dashboard-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
       <span>Tara Mati! <small>Business dashboard</small></span>
     </a>
     <nav class="dashboard-navigation" aria-label="Main navigation">
@@ -79,6 +79,8 @@
           <label>Email<input name="email" type="email" maxlength="120"></label>
           <label>Image path<input name="image" maxlength="240" placeholder="images/example.jpg"></label>
           <label class="admin-form-wide">Description<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+          <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="Leave blank if unknown"></label>
+          <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="Leave blank if unknown"></label>
         </div>
         <div class="admin-dialog-actions">
           <button id="cancelOwnerDialog" type="button" class="btn-outline">Cancel</button>

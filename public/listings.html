@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tara Mati! - Listings and Directory</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <script src="/vendor/leaflet/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,9 +16,8 @@
   <!-- Navigation -->
   <nav class="navbar">
     <div class="container">
-      <a href="index.html" class="navbar-brand">
-        <div class="brand-icon">TM</div>
-        <span>Tara Mati!</span>
+      <a href="index.html" class="navbar-brand" aria-label="Tara Mati! Discover Mati City">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
       </a>
       <ul class="nav-links">
         <li><a href="index.html">Home</a></li>
@@ -56,6 +57,14 @@
             <button class="filter-btn" data-filter="shopping">Shopping</button>
           </div>
         </header>
+
+        <div class="listings-view-toggle" role="group" aria-label="Choose listings view">
+          <button type="button" class="view-toggle-button active" data-view="list" aria-pressed="true">List View</button>
+          <button type="button" class="view-toggle-button" data-view="map" aria-pressed="false">Map View</button>
+        </div>
+
+        <div id="allListingsMap" class="all-listings-map" hidden aria-label="Map of approved Mati City listings"></div>
+        <p id="allListingsMapFallback" class="map-fallback" hidden>Map location is currently unavailable. Verified coordinates are needed for these listings.</p>
 
         <section class="listings-section">
           <div class="container">
@@ -105,6 +114,8 @@
   <script type="module" src="js/services/search-service.js"></script>
   <script type="module" src="js/main.js"></script>
   <script type="module" src="js/navigation.js"></script>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/all-listings-map.js"></script>
 
 </body>
 </html>

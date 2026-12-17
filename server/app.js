@@ -41,6 +41,7 @@ app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 app.use("/images", express.static(path.join(__dirname, "..", "public", "images")));
+app.use("/vendor/leaflet", express.static(path.join(__dirname, "..", "node_modules", "leaflet", "dist")));
 
 const featuredListings = [
   ["Dahican Beach Resort", "accommodation", "Barangay Dahican, Mati City", 3500, "Beachfront resort with stunning views of the Pacific Ocean. Perfect for surfing enthusiasts and beach lovers.", "images/dahican-resort.jpg", "+63 912 345 6789", "info@dahicanresort.com", 4.8],
@@ -74,6 +75,7 @@ function publicUser(user) {
     fullName: user.full_name,
     role: user.role,
     businessName: user.business_name,
+    businessCategory: user.business_category || null,
     verificationStatus: user.verification_status
   };
 }
@@ -104,6 +106,16 @@ function validateListing(data) {
     errors.push("Price must be a valid non-negative number.");
   }
   if (data.status !== undefined && !statuses.includes(data.status)) errors.push("A valid status is required.");
+
+  const hasLatitude = data.latitude !== undefined && data.latitude !== null && data.latitude !== "";
+  const hasLongitude = data.longitude !== undefined && data.longitude !== null && data.longitude !== "";
+  if (hasLatitude !== hasLongitude) errors.push("Latitude and longitude must be provided together.");
+  if (hasLatitude) {
+    const latitude = Number(data.latitude);
+    const longitude = Number(data.longitude);
+    if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) errors.push("Latitude must be between -90 and 90.");
+    if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) errors.push("Longitude must be between -180 and 180.");
+  }
   return errors;
 }
 
@@ -116,7 +128,9 @@ function listingValues(data) {
     typeof data.description === "string" ? data.description.trim() : "",
     typeof data.image === "string" ? data.image.trim() : "",
     typeof data.phone === "string" ? data.phone.trim() : "",
-    typeof data.email === "string" ? data.email.trim() : ""
+    typeof data.email === "string" ? data.email.trim() : "",
+    data.latitude === undefined || data.latitude === null || data.latitude === "" ? null : Number(data.latitude),
+    data.longitude === undefined || data.longitude === null || data.longitude === "" ? null : Number(data.longitude)
   ];
 }
 
@@ -134,7 +148,7 @@ app.post(
   handleVerificationUpload,
   validateRegistrationDocuments,
   async (req, res, next) => {
-  const { fullName, email, password, businessName = "", role = "tourist" } = req.body || {};
+  const { fullName, email, password, businessName = "", businessCategory = "", role = "tourist" } = req.body || {};
   const documents = getUploadedDocuments(req);
   if (typeof fullName !== "string" || fullName.trim().length < 2) {
     return rejectRegistration(req, res, next, "Name must be at least 2 characters.");
@@ -151,26 +165,35 @@ app.post(
   if (!["tourist", "business_owner"].includes(role)) {
     return rejectRegistration(req, res, next, "Role must be tourist or business_owner.");
   }
+  if (role === "business_owner") {
+    if (typeof businessName !== "string" || !businessName.trim()) {
+      return rejectRegistration(req, res, next, "Business name is required.");
+    }
+    if (!categories.includes(businessCategory)) {
+      return rejectRegistration(req, res, next, "Select a valid business category.");
+    }
+  }
 
   try {
     const passwordHash = await hashPassword(password);
     const result = db.prepare(`
       INSERT INTO users (
-        email, password_hash, full_name, role, business_name,
+        email, password_hash, full_name, role, business_name, business_category,
         bir_document, government_id_document, verification_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       email.trim().toLowerCase(),
       passwordHash,
       fullName.trim(),
       role,
       role === "business_owner" ? businessName.trim() || null : null,
+      role === "business_owner" ? businessCategory : null,
       documents.birDocument ? documents.birDocument.filename : null,
       documents.governmentId ? documents.governmentId.filename : null,
       role === "business_owner" ? "pending" : "not_required"
     );
     const user = db.prepare(
-      "SELECT id, email, full_name, role, business_name, verification_status FROM users WHERE id = ?"
+      "SELECT id, email, full_name, role, business_name, business_category, verification_status FROM users WHERE id = ?"
     ).get(result.lastInsertRowid);
     setSessionCookie(res, user.id);
     res.status(201).json({ success: true, data: publicUser(user) });
@@ -298,8 +321,8 @@ app.post("/api/listings", requireOwnerOrAdmin, (req, res) => {
   if (errors.length) return res.status(400).json({ success: false, errors });
   const values = listingValues(req.body);
   const result = db.prepare(`
-    INSERT INTO listings (name, category, location, price, description, image, phone, email, status, user_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+    INSERT INTO listings (name, category, location, price, description, image, phone, email, latitude, longitude, status, user_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
   `).run(...values, req.user.id);
   const listing = db.prepare("SELECT * FROM listings WHERE id = ?").get(result.lastInsertRowid);
   res.status(201).json({ success: true, data: listing });
@@ -308,7 +331,7 @@ app.post("/api/listings", requireOwnerOrAdmin, (req, res) => {
 app.get("/api/business/dashboard", requireVerifiedBusinessOwner, (req, res) => {
   const listings = db.prepare(`
     SELECT id, name, category, location, price, description, image, phone, email, rating,
-      status, created_at, updated_at
+      latitude, longitude, status, created_at, updated_at
     FROM listings WHERE user_id = ? ORDER BY created_at DESC
   `).all(req.user.id);
   const counts = {
@@ -325,7 +348,7 @@ app.put("/api/business/listings/:id", requireVerifiedBusinessOwner, (req, res) =
   if (errors.length) return res.status(400).json({ success: false, errors });
   const result = db.prepare(`
     UPDATE listings SET name = ?, category = ?, location = ?, price = ?, description = ?,
-      image = ?, phone = ?, email = ?, status = 'pending', updated_at = CURRENT_TIMESTAMP
+      image = ?, phone = ?, email = ?, latitude = ?, longitude = ?, status = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ? AND user_id = ?
   `).run(...listingValues(req.body), Number(req.params.id), req.user.id);
   if (!result.changes) return res.status(404).json({ success: false, message: "Your listing was not found." });
