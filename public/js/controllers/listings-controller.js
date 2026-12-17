@@ -3,7 +3,7 @@
  * Connects the model (data) and view (DOM)
  */
 
-import { getAllListings, getListingsByCategory, searchListings, sampleListings } from "../models/listings-model.js";
+import { getAllListings, getListingsByCategory, listingsReady } from "../models/listings-model.js";
 import { renderListings } from "../views/listings-view.js";
 import { sortListings } from "../services/search-service.js";
 
@@ -52,7 +52,9 @@ function handleFilterChange(e) {
 /**
  * Initialize event listeners
  */
-function init() {
+async function init() {
+  await listingsReady;
+
   // Category filter buttons
   filterButtons.forEach(btn => {
     btn.addEventListener("click", handleFilterChange);

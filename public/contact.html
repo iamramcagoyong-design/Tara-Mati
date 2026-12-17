@@ -28,82 +28,54 @@
     </div>
   </nav>
 
-  <!-- Contact Section -->
+  <!-- Admin Contact Section -->
   <section class="contact">
     <div class="container">
       <div class="contact-content">
         <div class="contact-info">
-          <h2>Get In Touch</h2>
-          <p>We'd love to hear from you! Whether you have a question about our listings, want to suggest a new business, or need help with your account, our team is here to assist.</p>
-
-          <div class="contact-item">
-            <span class="icon">📍</span>
-            <div>
-              <h3>Visit Us</h3>
-              <p>Mati City Hall<br>Poblacion, Mati City<br>Davao Oriental, Philippines</p>
-            </div>
-          </div>
-
-          <div class="contact-item">
-            <span class="icon">📞</span>
-            <div>
-              <h3>Call Us</h3>
-              <p>Tourism Office: +63 87 388 0000<br>Hotline: +63 912 345 6789</p>
-            </div>
-          </div>
-
-          <div class="contact-item">
-            <span class="icon">📧</span>
-            <div>
-              <h3>Email Us</h3>
-              <p>info@taramati.ph<br>tourism@mati.gov.ph</p>
-            </div>
-          </div>
-
-          <div class="contact-item">
-            <span class="icon">🕐</span>
-            <div>
-              <h3>Office Hours</h3>
-              <p>Monday - Friday: 8:00 AM - 5:00 PM<br>Saturday: 8:00 AM - 12:00 PM<br>Sunday: Closed</p>
-            </div>
+          <p class="admin-eyebrow">SUPPORT AND FEEDBACK</p>
+          <h1>Contact the admin</h1>
+          <p>Report a problem, ask for help with your account or a listing, or share feedback about Tara Mati!</p>
+          <p>Your message goes to the administrator's dashboard inbox. Include an email address so the admin can reply to you.</p>
+          <div class="contact-help-list">
+            <p><strong>Website problems</strong><br>Tell us what happened and which page you were using.</p>
+            <p><strong>Listing corrections</strong><br>Share the listing name and the information that needs fixing.</p>
+            <p><strong>Feedback</strong><br>Suggestions for improving the directory are welcome.</p>
           </div>
         </div>
 
         <div class="contact-form">
-          <h2>Send us a Message</h2>
-          <form id="contactForm" novalidate>
+          <h2>Send a message</h2>
+          <form id="contactForm">
             <div class="form-group">
               <label for="name">Full Name</label>
-              <input type="text" id="name" name="name" required placeholder="Enter your name">
-              <span class="error-message" id="nameError"></span>
+              <input type="text" id="name" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Enter your name">
             </div>
 
             <div class="form-group">
               <label for="email">Email Address</label>
-              <input type="email" id="email" name="email" required placeholder="you@example.com">
-              <span class="error-message" id="emailError"></span>
+              <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
             </div>
 
             <div class="form-group">
-              <label for="subject">Subject</label>
-              <select id="subject" name="subject" required>
+              <label for="topic">What can the admin help with?</label>
+              <select id="topic" name="topic" required>
                 <option value="">Select a topic</option>
-                <option value="general">General Inquiry</option>
-                <option value="listing">Add/Update Listing</option>
-                <option value="technical">Technical Support</option>
-                <option value="partnership">Partnership</option>
+                <option value="website_issue">Website problem</option>
+                <option value="listing_issue">Listing correction</option>
+                <option value="account_help">Account or business verification</option>
+                <option value="feedback">Feedback or suggestion</option>
                 <option value="other">Other</option>
               </select>
-              <span class="error-message" id="subjectError"></span>
             </div>
 
             <div class="form-group">
               <label for="message">Message</label>
-              <textarea id="message" name="message" required placeholder="Your message..."></textarea>
-              <span class="error-message" id="messageError"></span>
+              <textarea id="message" name="message" required minlength="10" maxlength="5000" placeholder="Describe the problem or feedback..."></textarea>
             </div>
 
-            <button type="submit" class="btn-submit">Send Message</button>
+            <p id="contactStatus" class="contact-status" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn-submit">Send to admin</button>
           </form>
         </div>
       </div>
@@ -132,77 +104,8 @@
     </div>
   </footer>
 
-  <!-- JavaScript Modules -->
-  <script type="module" src="js/models/listings-model.js"></script>
-  <script type="module" src="js/views/listings-view.js"></script>
-
-  <script type="module">
-    // Contact form validation
-    const form = document.getElementById("contactForm");
-    const fields = [
-      { id: "name", errorId: "nameError", validate: v => v.trim().length >= 2, message: "Name must be at least 2 characters" },
-      { id: "email", errorId: "emailError", validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), message: "Please enter a valid email address" },
-      { id: "subject", errorId: "subjectError", validate: v => v !== "", message: "Please select a subject" },
-      { id: "message", errorId: "messageError", validate: v => v.trim().length >= 10, message: "Message must be at least 10 characters" }
-    ];
-
-    function showError(field) {
-      const input = document.getElementById(field.id);
-      const errorEl = document.getElementById(field.errorId);
-      if (input && errorEl) {
-        input.style.borderColor = "#ef4444";
-        errorEl.textContent = field.message;
-        errorEl.style.color = "#ef4444";
-        errorEl.style.fontSize = "0.85rem";
-        errorEl.style.display = "block";
-        errorEl.style.marginTop = "0.25rem";
-      }
-    }
-
-    function clearError(field) {
-      const input = document.getElementById(field.id);
-      const errorEl = document.getElementById(field.errorId);
-      if (input && errorEl) {
-        input.style.borderColor = "var(--border-color)";
-        errorEl.textContent = "";
-        errorEl.style.display = "none";
-      }
-    }
-
-    fields.forEach(f => {
-      const input = document.getElementById(f.id);
-      if (input) {
-        input.addEventListener("blur", () => {
-          if (!f.validate(input.value)) {
-            showError(f);
-          } else {
-            clearError(f);
-          }
-        });
-        input.addEventListener("input", () => {
-          if (f.validate(input.value)) {
-            clearError(f);
-          }
-        });
-      }
-    });
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      let hasError = false;
-      fields.forEach(f => {
-        const input = document.getElementById(f.id);
-        if (input && !f.validate(input.value)) {
-          showError(f);
-          hasError = true;
-        }
-      });
-      if (!hasError) {
-        alert("Thank you for your message! We'll get back to you soon.");
-        form.reset();
-      }
-    });
-  </script>
+  <script type="module" src="js/contact.js"></script>
+  <script type="module" src="js/navigation.js"></script>
 
 </body>
 </html>

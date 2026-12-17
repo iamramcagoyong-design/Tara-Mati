@@ -3,7 +3,7 @@
  * with the listings controller and model
  */
 
-import { searchListings } from "./models/listings-model.js";
+import { searchListings, listingsReady } from "./models/listings-model.js";
 import { renderListings } from "./views/listings-view.js";
 import { performSearch } from "./services/search-service.js";
 import { filterByCategory } from "./services/search-service.js";
@@ -15,7 +15,8 @@ const listingsGrid = document.getElementById("listingsGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
 // Debounced search function
-const debouncedSearch = () => {
+const debouncedSearch = async () => {
+  await listingsReady;
   const query = searchInput ? searchInput.value.trim() : "";
   let results = performSearch(query);
   // Apply category filter if one is active
@@ -32,6 +33,15 @@ const debouncedSearch = () => {
 };
 
 if (searchInput) {
+  const searchForm = searchInput.closest("form");
+  if (searchForm) {
+    searchForm.addEventListener("submit", event => {
+      event.preventDefault();
+      clearTimeout(window._searchTimeout);
+      debouncedSearch();
+    });
+  }
+
   searchInput.addEventListener("input", () => {
     // Debounce search
     clearTimeout(window._searchTimeout);
@@ -50,6 +60,7 @@ if (searchInput) {
 if (filterButtons.length > 0) {
   filterButtons.forEach(btn => {
     btn.addEventListener("click", () => {
+      filterButtons.forEach(button => button.classList.toggle("active", button === btn));
       const cat = btn.dataset.filter;
       let results = cat === "all" ? getAllListings() : filterByCategory(cat);
       const query = searchInput ? searchInput.value.trim() : "";
@@ -72,8 +83,5 @@ categoryCards.forEach(card => {
 
 // Initialize: render all listings if grid exists
 if (listingsGrid) {
-  // Wait for modules to be ready - render initial
-  import("./models/listings-model.js").then(m => {
-    renderListings(m.getAllListings(), listingsGrid);
-  });
+  listingsReady.then(() => renderListings(getAllListings(), listingsGrid));
 }

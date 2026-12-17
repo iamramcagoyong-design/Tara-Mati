@@ -68,7 +68,12 @@
             <h3>Actions</h3>
             <button class="btn-action">Get Directions</button>
             <button class="btn-outline">Call Business</button>
-            <a href="listings.html" class="btn-outline">Back to Listings</a>
+            <button id="saveFavoriteButton" class="btn-outline" type="button" hidden>Save to my places</button>
+            <p id="favoriteSignInPrompt" class="tourist-favorite-prompt" hidden>
+              <a href="login.html">Sign in as a tourist</a> to save this place.
+            </p>
+            <p id="favoriteStatus" class="tourist-favorite-status" role="status" aria-live="polite"></p>
+            <a href="/listings" class="btn-outline">Back to Listings</a>
           </div>
         </aside>
       </div>
@@ -97,33 +102,8 @@
     </div>
   </footer>
 
-  <!-- JavaScript Modules -->
-  <script type="module" src="js/models/listings-model.js"></script>
-  <script type="module" src="js/views/listings-view.js"></script>
-  <script type="module" src="js/services/search-service.js"></script>
-
-  <script type="module">
-    import { getListingById } from "./js/models/listings-model.js";
-    import { renderListingDetails } from "./js/views/listings-view.js";
-
-    const params = new URLSearchParams(window.location.search);
-    const listingId = parseInt(params.get("listing") || "0", 10);
-
-    const listing = getListingById(listingId);
-
-    if (listing) {
-      document.getElementById("listingName").textContent = listing.name;
-      document.getElementById("listingCategory").textContent = listing.category.toUpperCase();
-      document.getElementById("listingLocation").textContent = `📍 ${listing.location}`;
-      document.getElementById("listingDescription").textContent = listing.description;
-      document.getElementById("listingPrice").textContent = listing.price.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
-      document.getElementById("listingPhone").textContent = listing.phone || "N/A";
-      document.getElementById("listingEmail").textContent = listing.email || "N/A";
-      document.getElementById("listingRating").textContent = `⭐ ${listing.rating}`;
-      document.getElementById("mapListingName").textContent = listing.name;
-      document.title = `${listing.name} - Tara Mati!`;
-    }
-  </script>
+  <script type="module" src="js/listing-details.js"></script>
+  <script type="module" src="js/navigation.js"></script>
 
 </body>
 </html>

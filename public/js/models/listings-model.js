@@ -190,6 +190,27 @@ categories.forEach(cat => {
   cat.count = sampleListings.filter(l => l.category === cat.id && l.approved).length;
 });
 
+export const listingsReady = fetch("/api/listings")
+  .then(response => {
+    if (!response.ok) throw new Error(`Unable to load listings (${response.status}).`);
+    return response.json();
+  })
+  .then(result => {
+    if (!result.success || !Array.isArray(result.data)) {
+      throw new Error("The listings response was not valid.");
+    }
+    sampleListings.splice(0, sampleListings.length, ...result.data.map(listing => ({
+      ...listing,
+      approved: true
+    })));
+    categories.forEach(category => {
+      category.count = sampleListings.filter(listing => listing.category === category.id).length;
+    });
+  })
+  .catch(error => {
+    console.error("Could not load live listings:", error);
+  });
+
 // Export utility functions
 export function getAllListings() {
   return sampleListings.filter(l => l.approved);

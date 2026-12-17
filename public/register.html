@@ -33,7 +33,8 @@
     <div class="container">
       <div class="auth-card">
         <h2>Create Account</h2>
-        <p>Register as a business owner to submit your listings</p>
+        <p>Create a tourist account or register as a business owner to submit listings.</p>
+        <div id="authMessage" class="auth-message" role="alert" aria-live="polite"></div>
 
         <form id="registerForm" novalidate>
           <div class="form-group">
@@ -49,8 +50,27 @@
           </div>
 
           <div class="form-group">
+            <label for="role">Account type</label>
+            <select id="role" name="role" required>
+              <option value="tourist" selected>Tourist</option>
+              <option value="business_owner">Business owner</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="businessNameGroup" hidden>
             <label for="businessName">Business Name (Optional)</label>
             <input type="text" id="businessName" name="businessName" placeholder="Your business name">
+          </div>
+
+          <div class="form-group" id="verificationDocumentsGroup" hidden>
+            <label for="birDocument">BIR Certificate of Registration (BIR Form 2303)</label>
+            <input id="birDocument" name="birDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <small>Required for business-owner accounts. PDF, JPG, or PNG; maximum 5 MB.</small>
+
+            <label for="governmentId" class="verification-id-label">Valid government-issued ID</label>
+            <input id="governmentId" name="governmentId" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <small>PDF, JPG, or PNG; maximum 5 MB.</small>
+            <small>Documents are stored privately and reviewed by an administrator. Listings can be submitted after verification.</small>
           </div>
 
           <div class="form-group">
@@ -97,56 +117,7 @@
     </div>
   </footer>
 
-  <!-- JavaScript Modules -->
-  <script type="module" src="js/models/listings-model.js"></script>
-  <script type="module" src="js/views/listings-view.js"></script>
-
-  <script type="module">
-    // Register form validation (Activity 1 static version)
-    const form = document.getElementById("registerForm");
-
-    function validateEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-
-      const fullName = document.getElementById("fullName").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const confirmPassword = document.getElementById("confirmPassword").value;
-
-      let valid = true;
-
-      if (fullName.length < 2) {
-        document.getElementById("fullNameError").textContent = "Name must be at least 2 characters";
-        valid = false;
-      }
-
-      if (!email) {
-        document.getElementById("emailError").textContent = "Email is required";
-        valid = false;
-      } else if (!validateEmail(email)) {
-        document.getElementById("emailError").textContent = "Please enter a valid email";
-        valid = false;
-      }
-
-      if (password.length < 8) {
-        document.getElementById("passwordError").textContent = "Password must be at least 8 characters";
-        valid = false;
-      }
-
-      if (password !== confirmPassword) {
-        document.getElementById("confirmPasswordError").textContent = "Passwords do not match";
-        valid = false;
-      }
-
-      if (valid) {
-        alert("Registration functionality will be fully available in Activity 6 (with Express backend and SQLite).");
-      }
-    });
-  </script>
+  <script type="module" src="js/auth.js"></script>
 
 </body>
 </html>

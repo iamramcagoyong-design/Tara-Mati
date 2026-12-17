@@ -34,6 +34,7 @@
       <div class="auth-card">
         <h2>Welcome Back</h2>
         <p>Sign in to your Tara Mati! account</p>
+        <div id="authMessage" class="auth-message" role="alert" aria-live="polite"></div>
 
         <form id="loginForm" novalidate>
           <div class="form-group">
@@ -80,45 +81,7 @@
     </div>
   </footer>
 
-  <!-- JavaScript Modules -->
-  <script type="module" src="js/models/listings-model.js"></script>
-  <script type="module" src="js/views/listings-view.js"></script>
-
-  <script type="module">
-    // Login form validation (Activity 1 static version)
-    const form = document.getElementById("loginForm");
-
-    function validateEmail(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-
-      let valid = true;
-
-      if (!email) {
-        document.getElementById("emailError").textContent = "Email is required";
-        valid = false;
-      } else if (!validateEmail(email)) {
-        document.getElementById("emailError").textContent = "Please enter a valid email";
-        valid = false;
-      }
-
-      if (!password) {
-        document.getElementById("passwordError").textContent = "Password is required";
-        valid = false;
-      }
-
-      if (valid) {
-        alert("Login functionality will be fully available in Activity 6 (with Express backend and SQLite).\n\nFor now, you're viewing the static Activity 1 frontend.");
-        // Navigate back to home in demo mode
-        // window.location.href = "index.html";
-      }
-    });
-  </script>
+  <script type="module" src="js/auth.js"></script>
 
 </body>
 </html>
