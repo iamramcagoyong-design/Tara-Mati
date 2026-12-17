@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: tara-mati
+    runtime: node
+    plan: free
+    branch: databaseturso
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
