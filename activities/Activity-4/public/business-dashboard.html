@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Dashboard - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page business-dashboard-page">
+  <header class="admin-topbar">
+    <a href="/business-dashboard" class="navbar-brand">
+      <img class="dashboard-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      <span>Tara Mati! <small>Business dashboard</small></span>
+    </a>
+    <nav class="dashboard-navigation" aria-label="Main navigation">
+      <a class="dashboard-nav-link" href="/">Home</a>
+      <a class="dashboard-nav-link" href="/tourist-listings">Explore listings</a>
+      <a class="dashboard-nav-link is-current" href="/business-dashboard" aria-current="page">Dashboard</a>
+    </nav>
+    <div class="admin-account">
+      <span id="businessOwnerName">Business owner</span>
+      <button id="businessLogout" class="btn-outline admin-logout" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="business-main">
+    <div id="businessMessage" class="admin-message" role="status" aria-live="polite"></div>
+    <div class="admin-heading">
+      <div>
+        <p class="admin-eyebrow">BUSINESS OWNER</p>
+        <h1>My dashboard</h1>
+        <p>Manage your directory listings and track their review status.</p>
+      </div>
+      <button type="button" id="createOwnerListing" class="admin-button">Add listing</button>
+    </div>
+
+    <div id="businessStats" class="admin-stats"></div>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <div>
+          <h2>My listings</h2>
+          <p>Changes to a listing are sent for review before they appear publicly.</p>
+        </div>
+      </div>
+      <div id="ownerListings" class="admin-table-wrap"></div>
+    </section>
+  </main>
+
+  <div id="ownerListingDialog" class="admin-dialog-backdrop" hidden>
+    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="ownerDialogTitle">
+      <div class="admin-panel-heading">
+        <div>
+          <p class="admin-eyebrow">YOUR DIRECTORY PROFILE</p>
+          <h2 id="ownerDialogTitle">Add listing</h2>
+        </div>
+        <button id="closeOwnerDialog" class="admin-close" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="ownerListingForm" class="admin-form">
+        <input id="ownerListingId" type="hidden">
+        <p id="ownerEditNotice" class="owner-edit-notice" hidden>
+          Saving changes sends this listing back to pending review.
+        </p>
+        <div class="admin-form-grid">
+          <label>Name<input name="name" required maxlength="120"></label>
+          <label>Category
+            <select name="category" required>
+              <option value="restaurant">Restaurant</option>
+              <option value="accommodation">Accommodation</option>
+              <option value="tourist-spot">Tourist spot</option>
+              <option value="shopping">Shopping</option>
+              <option value="nightlife">Nightlife</option>
+              <option value="service">Service</option>
+            </select>
+          </label>
+          <label>Location<input name="location" required maxlength="200"></label>
+          <label>Price (PHP)<input name="price" type="number" min="0" step="0.01" required></label>
+          <label>Phone<input name="phone" maxlength="60"></label>
+          <label>Email<input name="email" type="email" maxlength="120"></label>
+          <label>Image path<input name="image" maxlength="240" placeholder="images/example.jpg"></label>
+          <label class="admin-form-wide">Description<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+          <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="Leave blank if unknown"></label>
+          <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="Leave blank if unknown"></label>
+        </div>
+        <div class="admin-dialog-actions">
+          <button id="cancelOwnerDialog" type="button" class="btn-outline">Cancel</button>
+          <button type="submit" class="admin-button">Submit for review</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script type="module" src="js/business-dashboard.js"></script>
+</body>
+</html>
