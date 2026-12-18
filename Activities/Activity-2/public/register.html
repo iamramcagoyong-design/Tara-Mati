@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand">
+        <div class="brand-icon">TM</div>
+        <span>Tara Mati!</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="listings.html">Listings</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Register Page -->
+  <section class="auth-page">
+    <div class="container">
+      <div class="auth-card">
+        <h2>Create Account</h2>
+        <p>Create a tourist account or register as a business owner to submit listings.</p>
+        <div id="authMessage" class="auth-message" role="alert" aria-live="polite"></div>
+
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" name="fullName" required placeholder="Juan Dela Cruz">
+            <span class="error-message" id="fullNameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="you@example.com">
+            <span class="error-message" id="emailError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="role">Account type</label>
+            <select id="role" name="role" required>
+              <option value="tourist" selected>Tourist</option>
+              <option value="business_owner">Business owner</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="businessNameGroup" hidden>
+            <label for="businessName">Business Name (Optional)</label>
+            <input type="text" id="businessName" name="businessName" placeholder="Your business name">
+          </div>
+
+          <div class="form-group" id="verificationDocumentsGroup" hidden>
+            <label for="birDocument">BIR Certificate of Registration (BIR Form 2303)</label>
+            <input id="birDocument" name="birDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <small>Required for business-owner accounts. PDF, JPG, or PNG; maximum 5 MB.</small>
+
+            <label for="governmentId" class="verification-id-label">Valid government-issued ID</label>
+            <input id="governmentId" name="governmentId" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <small>PDF, JPG, or PNG; maximum 5 MB.</small>
+            <small>Documents are stored privately and reviewed by an administrator. Listings can be submitted after verification.</small>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="At least 8 characters">
+            <span class="error-message" id="passwordError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Re-enter password">
+            <span class="error-message" id="confirmPasswordError"></span>
+          </div>
+
+          <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+          <p>Already have an account? <a href="login.html">Login</a></p>
+          <p style="margin-top: 1rem;"><a href="index.html">← Back to Home</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>The premier tourism and local business directory for Mati City, Davao Oriental, Philippines.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="listings.html">Listings</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/auth.js"></script>
+
+</body>
+</html>

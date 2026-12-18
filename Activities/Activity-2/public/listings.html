@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tara Mati! - Listings and Directory</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand">
+        <div class="brand-icon">TM</div>
+        <span>Tara Mati!</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="/listings">Listings</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section with Search -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>Explore Mati City</h1>
+      <p>Discover the best tourist destinations, restaurants, accommodations, and local businesses in Mati City, Davao Oriental.</p>
+
+      <form class="search-bar" id="searchForm">
+        <input type="text" placeholder="Search places, restaurants, businesses..." id="searchInput" autocomplete="off">
+        <button type="submit">Explore</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+    <div class="container">
+      <div class="listings-page">
+        <header class="listings-header">
+          <h2>Featured Listings</h2>
+          <div class="filters-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="restaurant">Restaurants</button>
+            <button class="filter-btn" data-filter="accommodation">Hotels</button>
+            <button class="filter-btn" data-filter="tourist-spot">Spots</button>
+            <button class="filter-btn" data-filter="shopping">Shopping</button>
+          </div>
+        </header>
+
+        <section class="listings-section">
+          <div class="container">
+            <div class="listings-grid" id="listingsGrid">
+              <!-- Listings rendered by JavaScript -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>The premier tourism and local business directory for Mati City, Davao Oriental, Philippines.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="listings.html#restaurant">Restaurants</a></li>
+          <li><a href="listings.html#accommodation">Accommodations</a></li>
+          <li><a href="listings.html#tourist-spot">Tourist Spots</a></li>
+          <li><a href="listings.html#shopping">Shopping</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved. Mati City Tourism Directory.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="js/models/listings-model.js"></script>
+  <script type="module" src="js/views/listings-view.js"></script>
+  <script type="module" src="js/controllers/listings-controller.js"></script>
+  <script type="module" src="js/services/search-service.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/navigation.js"></script>
+
+</body>
+</html>
