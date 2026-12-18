@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tourist Dashboard - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page tourist-dashboard-page">
+  <header class="admin-topbar">
+    <a href="/tourist-dashboard" class="navbar-brand">
+      <img class="dashboard-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+    </a>
+    <nav class="dashboard-navigation" aria-label="Main navigation">
+      <a class="dashboard-nav-link" href="/">Home</a>
+      <a class="dashboard-nav-link" href="/tourist-listings">Explore listings</a>
+      <a class="dashboard-nav-link is-current" href="/tourist-dashboard" aria-current="page">Dashboard</a>
+    </nav>
+    <div class="admin-account">
+      <span id="touristName">Tourist</span>
+      <button id="touristLogout" class="btn-outline admin-logout" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="business-main">
+    <div id="touristMessage" class="admin-message" role="status" aria-live="polite"></div>
+    <div class="admin-heading">
+      <div>
+        <p class="admin-eyebrow">YOUR TRAVEL ACCOUNT</p>
+        <h1>Your dashboard</h1>
+        <p>Keep track of places you want to explore in Mati City.</p>
+      </div>
+      <a class="admin-button tourist-explore-button" href="/tourist-listings">Explore listings</a>
+    </div>
+
+    <section class="tourist-account-summary" aria-label="Account details">
+      <div>
+        <span>Signed in as</span>
+        <strong id="touristEmail"></strong>
+      </div>
+      <a href="/contact.html">Contact the admin</a>
+    </section>
+
+    <div id="touristStats" class="admin-stats tourist-stats"></div>
+
+    <section class="tourist-saved-section">
+      <div class="admin-panel-heading tourist-section-heading">
+        <div>
+          <h2>Saved places</h2>
+          <p>Your favorite listings, ready when you plan your visit.</p>
+        </div>
+        <a href="/tourist-listings">Find more places</a>
+      </div>
+      <div id="savedPlaces" class="listings-grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/tourist-dashboard.js"></script>
+</body>
+</html>

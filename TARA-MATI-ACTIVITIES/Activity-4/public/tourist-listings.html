@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Listings - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" aria-label="Tara Mati! Discover Mati City">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="/tourist-listings" aria-current="page">Explore listings</a></li>
+        <li><a href="/tourist-dashboard">Saved places</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="tourist-listings-page">
+    <div class="container">
+      <header class="tourist-listings-header">
+        <p class="admin-eyebrow">MATI CITY DIRECTORY</p>
+        <h1>Explore listings</h1>
+        <p>Browse approved places, local businesses, restaurants, and stays in Mati City.</p>
+      </header>
+
+      <form id="touristSearchForm" class="search-bar tourist-listings-search">
+        <input type="search" id="searchInput" placeholder="Search by name, location, or category..." autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+
+      <div class="filters-bar tourist-listing-filters" aria-label="Filter listings by category">
+        <button class="filter-btn active" type="button" data-filter="all">All</button>
+        <button class="filter-btn" type="button" data-filter="restaurant">Restaurants</button>
+        <button class="filter-btn" type="button" data-filter="accommodation">Accommodations</button>
+        <button class="filter-btn" type="button" data-filter="tourist-spot">Tourist spots</button>
+        <button class="filter-btn" type="button" data-filter="shopping">Shopping</button>
+        <button class="filter-btn" type="button" data-filter="nightlife">Nightlife</button>
+        <button class="filter-btn" type="button" data-filter="service">Services</button>
+      </div>
+
+      <section class="listings-section" aria-label="Approved listings">
+        <div class="listings-grid" id="listingsGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>Explore approved tourist destinations and local businesses in Mati City.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="/tourist-dashboard">Saved places</a></li>
+          <li><a href="contact.html">Contact the admin</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/navigation.js"></script>
+  <script type="module" src="js/navbar.js"></script>
+</body>
+</html>
