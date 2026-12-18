@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tourist Dashboard - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page tourist-dashboard-page">
+  <header class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+    </div>
+  </header>
+
+  <main class="business-main">
+    <div id="touristMessage" class="admin-message" role="status" aria-live="polite"></div>
+    <div class="admin-heading">
+      <div>
+        <p class="admin-eyebrow">YOUR TRAVEL ACCOUNT</p>
+        <h1>Your dashboard</h1>
+        <p>Keep track of places you want to explore in Mati City.</p>
+      </div>
+      <a class="admin-button tourist-explore-button" href="/tourist-listings">Explore listings</a>
+    </div>
+
+    <section class="tourist-account-summary" aria-label="Account details">
+      <div>
+        <span>Signed in as</span>
+        <strong id="touristEmail"></strong>
+      </div>
+      <a href="/contact.html">Contact the admin</a>
+    </section>
+
+    <div id="touristStats" class="admin-stats tourist-stats"></div>
+
+    <section class="tourist-saved-section">
+      <div class="admin-panel-heading tourist-section-heading">
+        <div>
+          <h2>Saved places</h2>
+          <p>Your favorite listings, ready when you plan your visit.</p>
+        </div>
+        <a href="/tourist-listings">Find more places</a>
+      </div>
+      <div id="savedPlaces" class="listings-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>Discover Mati City, Davao Oriental through local listings, destinations, and experiences.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/listings.html">Listings</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="/listings.html?category=restaurant">Restaurants</a></li>
+          <li><a href="/listings.html?category=accommodation">Accommodations</a></li>
+          <li><a href="/listings.html?category=tourist-spot">Tourist spots</a></li>
+          <li><a href="/listings.html?category=shopping">Shopping</a></li>
+          <li><a href="/listings.html?category=nightlife">Nightlife</a></li>
+          <li><a href="/listings.html?category=service">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="/login.html">Sign in</a></li>
+          <li><a href="/register.html">Create account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved. Mati City Tourism Directory.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/tourist-dashboard.js"></script>
+</body>
+</html>

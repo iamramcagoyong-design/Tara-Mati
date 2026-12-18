@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page">
+  <header class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+    </div>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar" aria-label="Admin navigation">
+      <button class="admin-nav active" type="button" data-section="overview">Overview</button>
+      <button class="admin-nav" type="button" data-section="listings">Listings</button>
+      <button class="admin-nav" type="button" data-section="users">Users</button>
+      <button class="admin-nav" type="button" data-section="messages">
+        Messages <span id="newContactMessageCount" class="nav-count" hidden>0</span>
+      </button>
+    </aside>
+
+    <main class="admin-main">
+      <div id="adminMessage" class="admin-message" role="status" aria-live="polite"></div>
+      <section id="overviewSection" class="admin-section">
+        <div class="admin-heading">
+          <div>
+            <p class="admin-eyebrow">ADMINISTRATION</p>
+            <h1>Dashboard overview</h1>
+            <p>Review directory activity and keep listings up to date.</p>
+          </div>
+        </div>
+        <div id="overviewStats" class="admin-stats"></div>
+        <div class="admin-panel">
+          <div class="admin-panel-heading">
+            <div>
+              <h2>Needs review</h2>
+              <p>Business submissions awaiting approval</p>
+            </div>
+            <button type="button" class="admin-button" data-open-section="listings" data-status-filter="pending">Review listings</button>
+          </div>
+          <div id="pendingPreview"></div>
+        </div>
+      </section>
+
+      <section id="listingsSection" class="admin-section" hidden>
+        <div class="admin-heading">
+          <div>
+            <p class="admin-eyebrow">DIRECTORY</p>
+            <h1>Manage listings</h1>
+            <p>Approve submissions, update published details, or remove listings.</p>
+          </div>
+          <button type="button" id="createListingButton" class="admin-button">Add listing</button>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-heading admin-listing-filters">
+            <h2>All listings</h2>
+            <label for="statusFilter">Status</label>
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div id="listingsTable" class="admin-table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="usersSection" class="admin-section" hidden>
+        <div class="admin-heading">
+          <div>
+            <p class="admin-eyebrow">ACCOUNTS</p>
+            <h1>Manage users</h1>
+            <p>Review registered tourists and business owners, and manage administrator access.</p>
+          </div>
+        </div>
+        <div class="admin-panel">
+          <div class="admin-panel-heading"><h2>Registered accounts</h2></div>
+          <div id="usersTable" class="admin-table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="messagesSection" class="admin-section" hidden>
+        <div class="admin-heading">
+          <div>
+            <p class="admin-eyebrow">SUPPORT INBOX</p>
+            <h1>Problems and feedback</h1>
+            <p>Messages sent through the public contact form. Reply to senders by email.</p>
+          </div>
+        </div>
+        <div id="contactMessagesList" class="admin-contact-messages"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="listingDialog" class="admin-dialog-backdrop" hidden>
+    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="listingDialogTitle">
+      <div class="admin-panel-heading">
+        <div>
+          <p class="admin-eyebrow">DIRECTORY</p>
+          <h2 id="listingDialogTitle">Add listing</h2>
+        </div>
+        <button id="closeListingDialog" class="admin-close" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="listingForm" class="admin-form">
+        <input id="listingId" type="hidden">
+        <div class="admin-form-grid">
+          <label>Name<input name="name" required maxlength="120"></label>
+          <label>Category
+            <select name="category" required>
+              <option value="restaurant">Restaurant</option>
+              <option value="accommodation">Accommodation</option>
+              <option value="tourist-spot">Tourist spot</option>
+              <option value="shopping">Shopping</option>
+              <option value="nightlife">Nightlife</option>
+              <option value="service">Service</option>
+            </select>
+          </label>
+          <label class="admin-form-wide">Category display label<input name="category_label" maxlength="120" placeholder="Optional detail, such as souvenir shop"></label>
+          <label>Location<input name="location" required maxlength="200"></label>
+          <label>Price (PHP)<input name="price" type="number" min="0" step="0.01" required></label>
+          <label class="admin-form-wide">Price details<input name="price_label" maxlength="240" placeholder="Optional rate details or verification note"></label>
+          <label>Phone<input name="phone" maxlength="60"></label>
+          <label>Email<input name="email" type="email" maxlength="120"></label>
+          <label>Status
+            <select name="status">
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+          <label>Image path<input name="image" maxlength="240" placeholder="images/example.jpg"></label>
+          <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="Leave blank if unknown"></label>
+          <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="Leave blank if unknown"></label>
+          <label class="admin-form-wide">Description<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+        </div>
+        <div class="admin-dialog-actions">
+          <button id="cancelListingDialog" type="button" class="btn-outline">Cancel</button>
+          <button type="submit" class="admin-button">Save listing</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="documentPreviewDialog" class="admin-dialog-backdrop" hidden>
+    <section class="admin-dialog document-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="documentPreviewTitle">
+      <div class="admin-panel-heading">
+        <h2 id="documentPreviewTitle">Verification document</h2>
+        <button id="closeDocumentPreview" class="admin-close" type="button" aria-label="Close document preview">×</button>
+      </div>
+      <iframe id="documentPreviewFrame" class="document-preview-frame" title="Business verification document preview"></iframe>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>Discover Mati City, Davao Oriental through local listings, destinations, and experiences.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/listings.html">Listings</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="/listings.html?category=restaurant">Restaurants</a></li>
+          <li><a href="/listings.html?category=accommodation">Accommodations</a></li>
+          <li><a href="/listings.html?category=tourist-spot">Tourist spots</a></li>
+          <li><a href="/listings.html?category=shopping">Shopping</a></li>
+          <li><a href="/listings.html?category=nightlife">Nightlife</a></li>
+          <li><a href="/listings.html?category=service">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="/login.html">Sign in</a></li>
+          <li><a href="/register.html">Create account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved. Mati City Tourism Directory.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

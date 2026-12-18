@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Verification - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand" aria-label="Tara Mati! Discover Mati City">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+      <ul class="nav-links">
+        <li><button type="button" id="verificationLogout">Sign out</button></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="auth-page">
+    <div class="auth-container">
+      <section class="auth-card verification-card">
+        <h2>Business verification</h2>
+        <p id="verificationIntro">Your documents are required before you can submit business listings.</p>
+        <div id="verificationStatus" class="verification-status" role="status" aria-live="polite">Loading verification status...</div>
+        <div id="verificationMessage" class="auth-message" role="alert" aria-live="polite"></div>
+        <form id="verificationForm" enctype="multipart/form-data" hidden>
+          <div class="form-group">
+            <label for="birDocument">BIR Certificate of Registration (BIR Form 2303)</label>
+            <input id="birDocument" name="birDocument" type="file" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <small>PDF, JPG, or PNG; maximum 5 MB.</small>
+          </div>
+          <div class="form-group">
+            <label for="governmentId">Valid government-issued ID</label>
+            <input id="governmentId" name="governmentId" type="file" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+            <small>PDF, JPG, or PNG; maximum 5 MB.</small>
+          </div>
+          <button type="submit" class="btn-submit">Submit documents for review</button>
+        </form>
+        <p class="verification-privacy">Documents are private and can only be accessed by administrators reviewing your account.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>Discover Mati City, Davao Oriental through local listings, destinations, and experiences.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/listings.html">Listings</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="/listings.html?category=restaurant">Restaurants</a></li>
+          <li><a href="/listings.html?category=accommodation">Accommodations</a></li>
+          <li><a href="/listings.html?category=tourist-spot">Tourist spots</a></li>
+          <li><a href="/listings.html?category=shopping">Shopping</a></li>
+          <li><a href="/listings.html?category=nightlife">Nightlife</a></li>
+          <li><a href="/listings.html?category=service">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="/login.html">Sign in</a></li>
+          <li><a href="/register.html">Create account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved. Mati City Tourism Directory.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/business-verification.js"></script>
+  <script type="module" src="js/navbar.js"></script>
+</body>
+</html>

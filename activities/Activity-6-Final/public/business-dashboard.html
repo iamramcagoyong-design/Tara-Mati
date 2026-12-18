@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Dashboard - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-page business-dashboard-page">
+  <header class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+    </div>
+  </header>
+
+  <main class="business-main">
+    <div id="businessMessage" class="admin-message" role="status" aria-live="polite"></div>
+    <div class="admin-heading">
+      <div>
+        <p class="admin-eyebrow">BUSINESS OWNER</p>
+        <h1>My dashboard</h1>
+        <p>Manage your directory listings and track their review status.</p>
+      </div>
+      <button type="button" id="createOwnerListing" class="admin-button">Add listing</button>
+    </div>
+
+    <div id="businessStats" class="admin-stats"></div>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <div>
+          <h2>My listings</h2>
+          <p>Changes to a listing are sent for review before they appear publicly.</p>
+        </div>
+      </div>
+      <div id="ownerListings" class="admin-table-wrap"></div>
+    </section>
+  </main>
+
+  <div id="ownerListingDialog" class="admin-dialog-backdrop" hidden>
+    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="ownerDialogTitle">
+      <div class="admin-panel-heading">
+        <div>
+          <p class="admin-eyebrow">YOUR DIRECTORY PROFILE</p>
+          <h2 id="ownerDialogTitle">Add listing</h2>
+        </div>
+        <button id="closeOwnerDialog" class="admin-close" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="ownerListingForm" class="admin-form">
+        <input id="ownerListingId" type="hidden">
+        <p id="ownerEditNotice" class="owner-edit-notice" hidden>
+          Saving changes sends this listing back to pending review.
+        </p>
+        <div class="admin-form-grid">
+          <label>Name<input name="name" required maxlength="120"></label>
+          <label>Category
+            <select name="category" required>
+              <option value="restaurant">Restaurant</option>
+              <option value="accommodation">Accommodation</option>
+              <option value="tourist-spot">Tourist spot</option>
+              <option value="shopping">Shopping</option>
+              <option value="nightlife">Nightlife</option>
+              <option value="service">Service</option>
+            </select>
+          </label>
+          <label class="admin-form-wide">Category display label<input name="category_label" maxlength="120" placeholder="Optional detail, such as souvenir shop"></label>
+          <label>Location<input name="location" required maxlength="200"></label>
+          <label>Price (PHP)<input name="price" type="number" min="0" step="0.01" required></label>
+          <label class="admin-form-wide">Price details<input name="price_label" maxlength="240" placeholder="Optional rate details or verification note"></label>
+          <label>Phone<input name="phone" maxlength="60"></label>
+          <label>Email<input name="email" type="email" maxlength="120"></label>
+          <label>Image path<input name="image" maxlength="240" placeholder="images/example.jpg"></label>
+          <label class="admin-form-wide">Description<textarea name="description" rows="4" maxlength="2000"></textarea></label>
+          <label>Latitude<input name="latitude" type="number" min="-90" max="90" step="any" placeholder="Leave blank if unknown"></label>
+          <label>Longitude<input name="longitude" type="number" min="-180" max="180" step="any" placeholder="Leave blank if unknown"></label>
+        </div>
+        <div class="admin-dialog-actions">
+          <button id="cancelOwnerDialog" type="button" class="btn-outline">Cancel</button>
+          <button type="submit" class="admin-button">Submit for review</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>Discover Mati City, Davao Oriental through local listings, destinations, and experiences.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/listings.html">Listings</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="/listings.html?category=restaurant">Restaurants</a></li>
+          <li><a href="/listings.html?category=accommodation">Accommodations</a></li>
+          <li><a href="/listings.html?category=tourist-spot">Tourist spots</a></li>
+          <li><a href="/listings.html?category=shopping">Shopping</a></li>
+          <li><a href="/listings.html?category=nightlife">Nightlife</a></li>
+          <li><a href="/listings.html?category=service">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="/login.html">Sign in</a></li>
+          <li><a href="/register.html">Create account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved. Mati City Tourism Directory.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/business-dashboard.js"></script>
+</body>
+</html>

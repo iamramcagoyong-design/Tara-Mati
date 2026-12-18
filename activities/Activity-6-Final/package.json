@@ -1,0 +1,31 @@
+{
+  "name": "tara-mati",
+  "version": "1.0.0",
+  "description": "Mati City Tourism Directory and Local Business Information System",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node server/app.js",
+    "db:init": "node server/database/init.js",
+    "db:seed": "node server/database/curated-listings.js",
+    "admin:create": "node server/database/create-admin.js"
+  },
+  "keywords": [
+    "tourism",
+    "directory",
+    "express",
+    "sqlite",
+    "mati-city"
+  ],
+  "author": "Tara Mati!",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "leaflet": "^1.9.4",
+    "multer": "^2.5.0"
+  }
+}

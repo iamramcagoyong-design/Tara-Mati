@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tara Mati! - Mati City Tourism and Business Directory</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" aria-label="Tara Mati! Discover Mati City">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="listings.html">Listings</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1>Discover Mati City</h1>
+      <p>Your complete guide to the best tourist destinations, restaurants, accommodations, and local businesses in Mati City, Davao Oriental.</p>
+
+      <form class="search-bar">
+        <input type="text" placeholder="Search places, restaurants, businesses..." id="searchInput">
+        <button type="submit">Explore</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="categories">
+    <div class="container">
+      <div class="section-header">
+        <h2>Explore by Category</h2>
+        <p>Find what you're looking for in Mati City</p>
+      </div>
+      <div class="categories-grid">
+        <article class="category-card" data-category="restaurant">
+          <div class="cat-icon">🍽️</div>
+          <h3>Restaurants</h3>
+          <p>Best dining in Mati City</p>
+        </article>
+        <article class="category-card" data-category="accommodation">
+          <div class="cat-icon">🏨</div>
+          <h3>Accommodations</h3>
+          <p>Hotels and resorts</p>
+        </article>
+        <article class="category-card" data-category="tourist-spot">
+          <div class="cat-icon">🏝️</div>
+          <h3>Must-see attractions</h3>
+          <p>Tourist spots</p>
+        </article>
+        <article class="category-card" data-category="shopping">
+          <div class="cat-icon">🛍️</div>
+          <h3>Shopping</h3>
+          <p>Local markets and stores</p>
+        </article>
+        <article class="category-card" data-category="nightlife">
+          <div class="cat-icon">🌙</div>
+          <h3>Nightlife</h3>
+          <p>Bars and cafes</p>
+        </article>
+        <article class="category-card" data-category="service">
+          <div class="cat-icon">⚒️</div>
+          <h3>Services</h3>
+          <p>Local services</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about">
+    <div class="container">
+      <div class="about-content">
+        <div class="about-text">
+          <h2>Welcome to Tara Mati!</h2>
+          <p>Tara Mati! is your trusted companion for exploring the beauty, culture, and hospitality of Mati City, Davao Oriental. We connect travelers with the best local experiences, from pristine beaches and natural wonders to cozy cafes and authentic local cuisine.</p>
+          <p>Our mission is to showcase the hidden gems and established establishments that make our city unique, supporting local entrepreneurs and helping visitors discover the authentic flavors and sights of our community.</p>
+        </div>
+        <div class="about-image">
+          <!-- About image - placeholder -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>Discover Mati City, Davao Oriental through local listings, destinations, and experiences.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/index.html">Home</a></li>
+          <li><a href="/listings.html">Listings</a></li>
+          <li><a href="/about.html">About</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Categories</h3>
+        <ul>
+          <li><a href="/listings.html?category=restaurant">Restaurants</a></li>
+          <li><a href="/listings.html?category=accommodation">Accommodations</a></li>
+          <li><a href="/listings.html?category=tourist-spot">Tourist spots</a></li>
+          <li><a href="/listings.html?category=shopping">Shopping</a></li>
+          <li><a href="/listings.html?category=nightlife">Nightlife</a></li>
+          <li><a href="/listings.html?category=service">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Account</h3>
+        <ul>
+          <li><a href="/login.html">Sign in</a></li>
+          <li><a href="/register.html">Create account</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved. Mati City Tourism Directory.</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="js/models/listings-model.js"></script>
+  <script type="module" src="js/views/listings-view.js"></script>
+  <script type="module" src="js/controllers/listings-controller.js"></script>
+  <script type="module" src="js/services/search-service.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/navigation.js"></script>
+  <script type="module" src="js/navbar.js"></script>
+
+</body>
+</html>
