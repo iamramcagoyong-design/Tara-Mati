@@ -87,7 +87,19 @@ tara-mati/
    npm run db:init
    ```
 
-3. Create the first administrator. Set these environment variables in your shell:
+3. Create the first administrator using either the public first-time setup page or the CLI.
+
+   For the browser setup, generate a strong secret:
+
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+
+   Set the resulting value as `ADMIN_SETUP_SECRET` in the server environment (Render: **Dashboard → your service → Environment**). Keep it private; do not commit it or share it. Then open `https://your-service.onrender.com/admin-setup`, enter the secret, and choose an administrator name, email, and password. The setup page is public, but account creation requires the secret and is disabled as soon as an admin exists. Admin passwords must be 12-128 characters and are stored as scrypt hashes. The setup secret is not an admin password.
+
+   Render Free services use an ephemeral filesystem, so SQLite accounts and other local database data may be lost after a restart or redeploy. Keep the setup secret private so you can recreate the first admin if the database is reset; lasting data requires persistent database storage.
+
+   Alternatively, create an admin from the command line by setting these environment variables:
    - `ADMIN_EMAIL`
    - `ADMIN_PASSWORD` (at least 8 characters)
    - `ADMIN_NAME`
@@ -154,6 +166,7 @@ After starting the server, open your browser and go to:
 - `npm start` — Start the Express server
 - `npm run db:init` — Create database tables
 - `npm run admin:create` — Create an administrator from environment variables
+- `npm test` — Run the tests
 
 ## Note
 

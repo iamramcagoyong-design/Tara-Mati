@@ -9,6 +9,11 @@ const cors = require("cors");
 const { initializeDatabase } = require("./database/init");
 const { applyCuratedListings } = require("./database/curated-listings");
 const {
+  createInitialAdmin,
+  isAdminSetupSecretValid,
+  validateAdminCredentials
+} = require("./database/admin-setup");
+const {
   clearSessionCookie,
   requireAdmin,
   requireBusinessOwner,
@@ -208,6 +213,46 @@ app.post("/api/auth/login", async (req, res, next) => {
     setSessionCookie(res, user.id);
     res.json({ success: true, data: publicUser(user) });
   } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/admin/setup", async (req, res, next) => {
+  const configuredSecret = process.env.ADMIN_SETUP_SECRET;
+  const configuredSecretLength = typeof configuredSecret === "string"
+    ? Buffer.byteLength(configuredSecret, "utf8")
+    : 0;
+  if (configuredSecretLength < 32 || configuredSecretLength > 4096) {
+    return res.status(503).json({ success: false, message: "Admin setup is not configured." });
+  }
+  if (!isAdminSetupSecretValid(req.body && req.body.setupSecret, configuredSecret)) {
+    return res.status(403).json({ success: false, message: "Admin setup is not authorized." });
+  }
+
+  const credentials = req.body || {};
+  const validationError = validateAdminCredentials(credentials);
+  if (validationError) {
+    return res.status(400).json({ success: false, message: validationError });
+  }
+
+  try {
+    const userId = await createInitialAdmin(db, credentials);
+    if (!userId) {
+      return res.status(409).json({
+        success: false,
+        message: "Admin setup is closed because an administrator already exists."
+      });
+    }
+
+    const user = db.prepare(
+      "SELECT id, email, full_name, role, business_name, business_category, verification_status FROM users WHERE id = ?"
+    ).get(userId);
+    setSessionCookie(res, user.id);
+    res.status(201).json({ success: true, data: publicUser(user) });
+  } catch (error) {
+    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return res.status(409).json({ success: false, message: "An account with that email already exists." });
+    }
     next(error);
   }
 });
@@ -661,6 +706,10 @@ app.patch("/api/admin/users/:id/role", requireAdmin, async (req, res, next) => {
 
 app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "..", "public", "admin.html"));
+});
+
+app.get("/admin-setup", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "public", "admin-setup.html"));
 });
 
 app.get("/listings", (req, res) => {

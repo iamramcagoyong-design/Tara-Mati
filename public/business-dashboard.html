@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Business Dashboard - Tara Mati!</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard - Tara Mati!</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body class="admin-page business-dashboard-page">
   <header class="navbar">
     <div class="container">
@@ -17,45 +19,45 @@
 
   <main class="business-main">
     <div id="businessMessage" class="admin-message" role="status" aria-live="polite"></div>
-    <div class="admin-heading">
-      <div>
-        <p class="admin-eyebrow">BUSINESS OWNER</p>
-        <h1>My dashboard</h1>
-        <p>Manage your directory listings and track their review status.</p>
-      </div>
-      <button type="button" id="createOwnerListing" class="admin-button">Add listing</button>
-    </div>
-
-    <div id="businessStats" class="admin-stats"></div>
-
-    <section class="admin-panel">
-      <div class="admin-panel-heading">
-        <div>
-          <h2>My listings</h2>
-          <p>Changes to a listing are sent for review before they appear publicly.</p>
+        <div class="admin-heading">
+            <div>
+                <p class="admin-eyebrow">BUSINESS OWNER</p>
+                <h1>My dashboard</h1>
+                <p>Manage your directory listings and track their review status.</p>
+            </div>
+            <button type="button" id="createOwnerListing" class="admin-button">Add listing</button>
         </div>
-      </div>
-      <div id="ownerListings" class="admin-table-wrap"></div>
-    </section>
-  </main>
 
-  <div id="ownerListingDialog" class="admin-dialog-backdrop" hidden>
-    <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="ownerDialogTitle">
-      <div class="admin-panel-heading">
-        <div>
-          <p class="admin-eyebrow">YOUR DIRECTORY PROFILE</p>
-          <h2 id="ownerDialogTitle">Add listing</h2>
-        </div>
-        <button id="closeOwnerDialog" class="admin-close" type="button" aria-label="Close">×</button>
-      </div>
-      <form id="ownerListingForm" class="admin-form">
-        <input id="ownerListingId" type="hidden">
-        <p id="ownerEditNotice" class="owner-edit-notice" hidden>
-          Saving changes sends this listing back to pending review.
-        </p>
-        <div class="admin-form-grid">
-          <label>Name<input name="name" required maxlength="120"></label>
-          <label>Category
+        <div id="businessStats" class="admin-stats"></div>
+
+        <section class="admin-panel">
+            <div class="admin-panel-heading">
+                <div>
+                    <h2>My listings</h2>
+                    <p>Changes to a listing are sent for review before they appear publicly.</p>
+                </div>
+            </div>
+            <div id="ownerListings" class="admin-table-wrap"></div>
+        </section>
+    </main>
+
+    <div id="ownerListingDialog" class="admin-dialog-backdrop" hidden>
+        <section class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="ownerDialogTitle">
+            <div class="admin-panel-heading">
+                <div>
+                    <p class="admin-eyebrow">YOUR DIRECTORY PROFILE</p>
+                    <h2 id="ownerDialogTitle">Add listing</h2>
+                </div>
+                <button id="closeOwnerDialog" class="admin-close" type="button" aria-label="Close">×</button>
+            </div>
+            <form id="ownerListingForm" class="admin-form">
+                <input id="ownerListingId" type="hidden">
+                <p id="ownerEditNotice" class="owner-edit-notice" hidden>
+                    Saving changes sends this listing back to pending review.
+                </p>
+                <div class="admin-form-grid">
+                    <label>Name<input name="name" required maxlength="120"></label>
+                    <label>Category
             <select name="category" required>
               <option value="restaurant">Restaurant</option>
               <option value="accommodation">Accommodation</option>
@@ -126,4 +128,5 @@
   <script type="module" src="js/navbar.js"></script>
   <script type="module" src="js/business-dashboard.js"></script>
 </body>
+
 </html>
