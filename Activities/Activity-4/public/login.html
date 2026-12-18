@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Tara Mati!</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-brand" aria-label="Tara Mati! Discover Mati City">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="listings.html">Listings</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Login Page -->
+  <section class="auth-page">
+    <div class="container">
+      <div class="auth-card">
+        <img class="auth-logo" src="images/tara-mati-mark.svg" alt="" aria-hidden="true">
+        <h2>Welcome Back</h2>
+        <p>Sign in to your Tara Mati! account</p>
+        <div id="authMessage" class="auth-message" role="alert" aria-live="polite"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="floating-field">
+            <input type="email" id="email" name="email" required autocomplete="email" aria-describedby="emailError" placeholder=" ">
+            <label for="email">Email Address</label>
+            <span class="error-message" id="emailError"></span>
+          </div>
+
+          <div class="floating-field password-field">
+            <input type="password" id="password" name="password" required autocomplete="current-password" aria-describedby="passwordError" placeholder=" ">
+            <label for="password">Password</label>
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false"><span class="toggle-show">Show</span><span class="toggle-hide">Hide</span></button>
+            <span class="error-message" id="passwordError"></span>
+          </div>
+
+          <button type="submit" class="btn-submit">Sign In</button>
+        </form>
+
+        <div class="auth-footer">
+          <p>Don't have an account? <a href="register.html">Register</a></p>
+          <p><a href="index.html">← Back to Home</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Tara Mati!</h3>
+        <p>The premier tourism and local business directory for Mati City, Davao Oriental, Philippines.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="listings.html">Listings</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Tara Mati! All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
