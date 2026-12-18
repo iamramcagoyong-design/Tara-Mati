@@ -7,18 +7,11 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="admin-page tourist-dashboard-page">
-  <header class="admin-topbar">
-    <a href="/tourist-dashboard" class="navbar-brand">
-      <img class="dashboard-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
-    </a>
-    <nav class="dashboard-navigation" aria-label="Main navigation">
-      <a class="dashboard-nav-link" href="/">Home</a>
-      <a class="dashboard-nav-link" href="/tourist-listings">Explore listings</a>
-      <a class="dashboard-nav-link is-current" href="/tourist-dashboard" aria-current="page">Dashboard</a>
-    </nav>
-    <div class="admin-account">
-      <span id="touristName">Tourist</span>
-      <button id="touristLogout" class="btn-outline admin-logout" type="button">Sign out</button>
+  <header class="navbar">
+    <div class="container">
+      <a href="/" class="navbar-brand">
+        <img class="navbar-brand-logo" src="images/tara-mati-logo.svg" alt="Tara Mati! Discover Mati City">
+      </a>
     </div>
   </header>
 
@@ -55,6 +48,7 @@
     </section>
   </main>
 
+  <script type="module" src="js/navbar.js"></script>
   <script type="module" src="js/tourist-dashboard.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import { getListingById, listingsReady } from "./models/listings-model.js";
+import { formatListingPrice, getListingCategoryLabel } from "./views/listings-view.js";
 
 const params = new URLSearchParams(window.location.search);
 const listingId = Number.parseInt(params.get("listing") || "0", 10);
@@ -90,12 +91,21 @@ function escapeMapText(value) {
   return element.innerHTML;
 }
 
+function setMetaField(id, value) {
+  const field = document.getElementById(id);
+  const row = field.closest(".meta-item");
+  field.textContent = value || "";
+  row.hidden = !value;
+}
+
 function initializeListingMap(listing) {
   const mapElement = document.getElementById("listingMap");
   const fallback = document.getElementById("listingMapFallback");
   const latitude = Number(listing.latitude);
   const longitude = Number(listing.longitude);
-  const hasValidCoordinates = Number.isFinite(latitude) && Number.isFinite(longitude)
+  const hasCoordinates = listing.latitude !== null && listing.latitude !== undefined && listing.latitude !== ""
+    && listing.longitude !== null && listing.longitude !== undefined && listing.longitude !== "";
+  const hasValidCoordinates = hasCoordinates && Number.isFinite(latitude) && Number.isFinite(longitude)
     && latitude >= -90 && latitude <= 90
     && longitude >= -180 && longitude <= 180;
 
@@ -161,26 +171,30 @@ listingsReady.then(() => {
   }
 
   document.getElementById("listingName").textContent = listing.name;
-  document.getElementById("listingCategory").textContent = listing.category.toUpperCase();
+  document.getElementById("listingCategory").textContent = getListingCategoryLabel(listing);
   document.getElementById("listingLocation").textContent = `📍 ${listing.location}`;
   document.getElementById("listingDescription").textContent = listing.description;
-  document.getElementById("listingPrice").textContent = listing.price.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
-  document.getElementById("listingPhone").textContent = listing.phone || "N/A";
-  document.getElementById("listingEmail").textContent = listing.email || "N/A";
-  document.getElementById("listingRating").textContent = `⭐ ${listing.rating}`;
+  setMetaField("listingPrice", formatListingPrice(listing));
+  setMetaField("listingPhone", listing.phone);
+  setMetaField("listingEmail", listing.email);
+  const rating = Number(listing.rating);
+  setMetaField("listingRating", Number.isFinite(rating) && rating > 0 ? `⭐ ${rating}` : "");
   initializeListingMap(listing);
 
   directionsButton?.addEventListener("click", () => {
-    const hasCoordinates = Number.isFinite(Number(listing.latitude)) && Number.isFinite(Number(listing.longitude));
-    const destination = hasCoordinates
+    const hasVerifiedCoordinates = listing.latitude !== null && listing.latitude !== undefined && listing.latitude !== ""
+      && listing.longitude !== null && listing.longitude !== undefined && listing.longitude !== ""
+      && Number.isFinite(Number(listing.latitude)) && Number.isFinite(Number(listing.longitude));
+    const destination = hasVerifiedCoordinates
       ? `${Number(listing.latitude)},${Number(listing.longitude)}`
       : encodeURIComponent(`${listing.name}, ${listing.location}, Mati City, Davao Oriental, Philippines`);
     window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, "_blank", "noopener,noreferrer");
   });
 
-  if (listing.phone) {
+  const callNumber = listing.phone ? listing.phone.split(/[;,]/)[0].trim() : "";
+  if (callNumber) {
     callButton?.addEventListener("click", () => {
-      window.location.href = `tel:${listing.phone.replace(/[^+0-9]/g, "")}`;
+      window.location.href = `tel:${callNumber.replace(/[^+0-9]/g, "")}`;
     });
   } else if (callButton) {
     callButton.disabled = true;

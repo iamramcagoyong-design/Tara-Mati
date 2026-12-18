@@ -94,7 +94,7 @@ function renderListings() {
   target.innerHTML = `<table class="admin-table">
     <thead><tr><th>Listing</th><th>Owner</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
     <tbody>${filtered.map(listing => `<tr>
-      <td><strong>${escapeHtml(listing.name)}</strong><small>${escapeHtml(listing.category)} · ${escapeHtml(listing.location)}</small></td>
+      <td><strong>${escapeHtml(listing.name)}</strong><small>${escapeHtml(listing.category_label || listing.category)} · ${escapeHtml(listing.location)}</small></td>
       <td>${escapeHtml(listing.owner_name || "Administrator")}<small>${escapeHtml(listing.owner_email || "")}</small></td>
       <td><span class="status-pill status-${escapeHtml(listing.status)}">${escapeHtml(listing.status)}</span></td>
       <td>${escapeHtml(listing.updated_at || listing.created_at)}</td>
@@ -206,8 +206,10 @@ function openListingDialog(listing) {
     Object.entries({
       name: listing.name,
       category: listing.category,
+      category_label: listing.category_label,
       location: listing.location,
       price: listing.price,
+      price_label: listing.price_label,
       phone: listing.phone,
       email: listing.email,
       status: listing.status,
@@ -241,10 +243,16 @@ document.querySelectorAll(".admin-nav[data-section]").forEach(button => {
 });
 
 document.querySelectorAll("[data-open-section]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     setSection(button.dataset.openSection);
-    document.getElementById("statusFilter").value = "pending";
-    renderListings();
+    if (button.dataset.statusFilter) {
+      document.getElementById("statusFilter").value = button.dataset.statusFilter;
+    }
+    try {
+      if (button.dataset.openSection === "listings") await refreshOverview();
+    } catch (error) {
+      showMessage(error.message, true);
+    }
   });
 });
 
@@ -393,15 +401,6 @@ document.addEventListener("keydown", event => {
   }
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  try {
-    await api("/api/auth/logout", { method: "POST" });
-    window.location.href = "login.html";
-  } catch (error) {
-    showMessage(error.message, true);
-  }
-});
-
 async function initialize() {
   let user;
   try {
@@ -415,7 +414,6 @@ async function initialize() {
     return;
   }
 
-  document.getElementById("adminName").textContent = user.fullName;
   try {
     await refreshOverview();
     await refreshContactMessages();

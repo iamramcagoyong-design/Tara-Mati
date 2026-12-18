@@ -13,11 +13,24 @@ import { getAllListings } from "./models/listings-model.js";
 const searchInput = document.getElementById("searchInput");
 const listingsGrid = document.getElementById("listingsGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
+const requestedSearch = new URLSearchParams(window.location.search).get("search") || "";
+
+if (searchInput && requestedSearch) {
+  searchInput.value = requestedSearch;
+}
 
 // Debounced search function
 const debouncedSearch = async () => {
-  await listingsReady;
   const query = searchInput ? searchInput.value.trim() : "";
+  if (!listingsGrid) {
+    const search = new URLSearchParams();
+    if (query) search.set("search", query);
+    const suffix = search.toString();
+    window.location.href = `/listings${suffix ? `?${suffix}` : ""}`;
+    return;
+  }
+
+  await listingsReady;
   let results = performSearch(query);
   // Apply category filter if one is active
   const activeFilter = document.querySelector(".filter-btn.active");
@@ -42,18 +55,12 @@ if (searchInput) {
     });
   }
 
-  searchInput.addEventListener("input", () => {
-    // Debounce search
-    clearTimeout(window._searchTimeout);
-    window._searchTimeout = setTimeout(debouncedSearch, 300);
-  });
-  searchInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
+  if (listingsGrid) {
+    searchInput.addEventListener("input", () => {
       clearTimeout(window._searchTimeout);
-      debouncedSearch();
-    }
-  });
+      window._searchTimeout = setTimeout(debouncedSearch, 300);
+    });
+  }
 }
 
 // Also handle initial category filter buttons for the homepage grid
@@ -94,7 +101,9 @@ if (listingsGrid) {
     }
 
     const category = activeCategoryButton ? activeCategoryButton.dataset.filter : "all";
-    const listings = category === "all" ? getAllListings() : filterByCategory(category);
+    let listings = requestedSearch ? performSearch(requestedSearch) : getAllListings();
+    if (category !== "all") listings = listings.filter(listing => listing.category === category);
+    listings = sortListings(listings, "name");
     renderListings(listings, listingsGrid);
   });
 }

@@ -26,6 +26,16 @@ function categoryIcon(category) {
   });
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
 async function loadListings() {
   const response = await fetch("/api/listings", { credentials: "same-origin" });
   const result = await response.json();
@@ -47,7 +57,7 @@ function renderMarkers() {
   const search = document.getElementById("searchInput")?.value.trim().toLowerCase() || "";
   const visibleListings = listings.filter(listing => {
     const categoryMatches = category === "all" || listing.category === category;
-    const searchMatches = !search || `${listing.name} ${listing.location} ${listing.category}`.toLowerCase().includes(search);
+    const searchMatches = !search || `${listing.name} ${listing.location} ${listing.category_label || listing.category}`.toLowerCase().includes(search);
     const latitude = Number(listing.latitude);
     const longitude = Number(listing.longitude);
     return categoryMatches && searchMatches && Number.isFinite(latitude) && Number.isFinite(longitude);
@@ -57,7 +67,7 @@ function renderMarkers() {
     const latitude = Number(listing.latitude);
     const longitude = Number(listing.longitude);
     L.marker([latitude, longitude], { icon: categoryIcon(listing.category) })
-      .bindPopup(`<strong>${listing.name}</strong><br><span>${listing.category.replace("-", " ")}</span><br><a href="listing-details.html?listing=${listing.id}">View listing details</a>`)
+      .bindPopup(`<strong>${escapeHtml(listing.name)}</strong><br><span>${escapeHtml(listing.category_label || listing.category.replace("-", " "))}</span><br><a href="listing-details.html?listing=${Number(listing.id)}">View listing details</a>`)
       .addTo(markers);
   });
 

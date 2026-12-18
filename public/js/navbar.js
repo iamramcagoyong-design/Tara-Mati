@@ -85,16 +85,13 @@ if (navbar) {
       html += link("login.html", "Login", "login", page === "login.html");
       html += link("register.html", "Register", "register", page === "register.html");
     } else if (user.role === "admin") {
-      html += link("/admin", "Admin Dashboard", "dashboard", page === "admin.html");
-      html += link("/admin", "Listing Management", "listings");
-      html += link("/admin", "Business Submissions", "submissions");
+      html += link("/admin", "Admin Dashboard", "dashboard", page === "admin.html" || page === "admin");
       html += '<button class="navbar-menu-link navbar-logout" type="button"><span aria-hidden="true">↗</span><strong>Logout</strong></button>';
     } else if (user.role === "business_owner") {
-      html += link("/business-dashboard", "Business Owner Dashboard", "dashboard", page === "business-dashboard.html");
-      html += link("/business-dashboard", "My Listings", "listings");
+      html += link("/business-dashboard", "Business Owner Dashboard", "dashboard", page === "business-dashboard.html" || page === "business-dashboard");
       html += '<button class="navbar-menu-link navbar-logout" type="button"><span aria-hidden="true">↗</span><strong>Logout</strong></button>';
     } else {
-      html += link("/tourist-dashboard", "Tourist Dashboard", "dashboard", page === "tourist-dashboard.html");
+      html += link("/tourist-dashboard", "Tourist Dashboard", "dashboard", page === "tourist-dashboard.html" || page === "tourist-dashboard");
       html += '<button class="navbar-menu-link navbar-logout" type="button"><span aria-hidden="true">↗</span><strong>Logout</strong></button>';
     }
 

@@ -7,6 +7,7 @@ const express = require("express");
 const path = require("path");
 const cors = require("cors");
 const { initializeDatabase } = require("./database/init");
+const { applyCuratedListings } = require("./database/curated-listings");
 const {
   clearSessionCookie,
   requireAdmin,
@@ -30,6 +31,7 @@ const {
 const app = express();
 const PORT = process.env.PORT || 3000;
 const db = initializeDatabase();
+applyCuratedListings(db);
 const scrypt = promisify(crypto.scrypt);
 const categories = ["restaurant", "accommodation", "tourist-spot", "shopping", "nightlife", "service"];
 const statuses = ["pending", "approved", "rejected"];
@@ -42,31 +44,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 app.use("/images", express.static(path.join(__dirname, "..", "public", "images")));
 app.use("/vendor/leaflet", express.static(path.join(__dirname, "..", "node_modules", "leaflet", "dist")));
-
-const featuredListings = [
-  ["Dahican Beach Resort", "accommodation", "Barangay Dahican, Mati City", 3500, "Beachfront resort with stunning views of the Pacific Ocean. Perfect for surfing enthusiasts and beach lovers.", "images/dahican-resort.jpg", "+63 912 345 6789", "info@dahicanresort.com", 4.8],
-  ["Subangan Museum", "tourist-spot", "Brgy. Poblacion, Mati City", 50, "Home to the famous Davor - the largest whale shark skeleton in the Philippines. A must-visit cultural landmark.", "images/subangan-museum.jpg", "+63 87 388 1234", "subangan@mati.gov.ph", 4.7],
-  ["Sleeping Dinosaur Island", "tourist-spot", "Pujada Bay, Mati City", 200, "Iconic island formation resembling a sleeping dinosaur. Best viewed from the Pujada Bay boardwalk at sunset.", "images/sleeping-dinosaur.jpg", "", "", 4.9],
-  ["Kawayan Restaurant", "restaurant", "Rizal Street, Mati City", 250, "Authentic Filipino cuisine with a focus on fresh seafood and local delicacies. Famous for their kinilaw and grilled tuna.", "images/kawayan-restaurant.jpg", "+63 917 888 9999", "kawayan@email.com", 4.5],
-  ["Mati Public Market", "shopping", "Poblacion, Mati City", 0, "Bustling local market offering fresh produce, seafood, local crafts, and pasalubong items.", "images/mati-market.jpg", "", "", 4.3],
-  ["Hotel Mati", "accommodation", "Poblacion, Mati City", 2800, "Modern hotel in the city center with comfortable rooms, restaurant, and conference facilities.", "images/hotel-mati.jpg", "+63 87 388 5678", "reservations@hotelmati.ph", 4.2],
-  ["Waniban Island", "tourist-spot", "Pujada Bay, Mati City", 300, "Pristine white sand beach island perfect for island hopping, snorkeling, and relaxation.", "images/waniban-island.jpg", "", "", 4.8],
-  ["The Coffee Bean Mati", "restaurant", "National Highway, Mati City", 150, "Cozy cafe serving premium local coffee, pastries, and light meals. Great for working or relaxing.", "images/coffee-bean.jpg", "+63 922 111 2222", "coffeebean@mati.ph", 4.6],
-  ["Mati Centennial Park", "tourist-spot", "Poblacion, Mati City", 0, "Historical park commemorating Mati's cityhood. Features monuments, gardens, and walking paths.", "images/centennial-park.jpg", "", "", 4.1],
-  ["Bamboo Crafts Store", "shopping", "Brgy. Sainz, Mati City", 100, "Local artisan shop featuring handcrafted bamboo products, furniture, and home decor.", "images/bamboo-crafts.jpg", "+63 933 444 5555", "bamboocrafts@mati.ph", 4.4],
-  ["Pujada Bay View Resort", "accommodation", "Brgy. Lawigan, Mati City", 4200, "Luxury resort overlooking Pujada Bay with private beach, pool, and world-class amenities.", "images/pujada-bay-resort.jpg", "+63 87 388 9999", "bookings@pujadabay.ph", 4.9],
-  ["Mati City Hall", "service", "Poblacion, Mati City", 0, "Main government center offering various public services and tourist information.", "images/mati-city-hall.jpg", "+63 87 388 0000", "info@mati.gov.ph", 4.0]
-];
-
-if (db.prepare("SELECT COUNT(*) AS count FROM listings").get().count === 0) {
-  const insertListing = db.prepare(`
-    INSERT INTO listings (name, category, location, price, description, image, phone, email, rating, status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')
-  `);
-  db.transaction(() => {
-    featuredListings.forEach(listing => insertListing.run(...listing));
-  })();
-}
 
 function publicUser(user) {
   return {
@@ -101,7 +78,13 @@ function validateListing(data) {
   }
   if (typeof data.name !== "string" || !data.name.trim()) errors.push("Name is required.");
   if (!categories.includes(data.category)) errors.push("A valid category is required.");
+  if (data.category_label !== undefined && (typeof data.category_label !== "string" || data.category_label.length > 120)) {
+    errors.push("Category details must be text no longer than 120 characters.");
+  }
   if (typeof data.location !== "string" || !data.location.trim()) errors.push("Location is required.");
+  if (data.price_label !== undefined && (typeof data.price_label !== "string" || data.price_label.length > 240)) {
+    errors.push("Price details must be text no longer than 240 characters.");
+  }
   if (data.price === undefined || !Number.isFinite(Number(data.price)) || Number(data.price) < 0) {
     errors.push("Price must be a valid non-negative number.");
   }
@@ -123,8 +106,10 @@ function listingValues(data) {
   return [
     data.name.trim(),
     data.category,
+    typeof data.category_label === "string" ? data.category_label.trim() : "",
     data.location.trim(),
     Number(data.price),
+    typeof data.price_label === "string" ? data.price_label.trim() : "",
     typeof data.description === "string" ? data.description.trim() : "",
     typeof data.image === "string" ? data.image.trim() : "",
     typeof data.phone === "string" ? data.phone.trim() : "",
@@ -321,8 +306,11 @@ app.post("/api/listings", requireOwnerOrAdmin, (req, res) => {
   if (errors.length) return res.status(400).json({ success: false, errors });
   const values = listingValues(req.body);
   const result = db.prepare(`
-    INSERT INTO listings (name, category, location, price, description, image, phone, email, latitude, longitude, status, user_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+    INSERT INTO listings (
+      name, category, category_label, location, price, price_label, description, image, phone,
+      email, latitude, longitude, status, user_id
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
   `).run(...values, req.user.id);
   const listing = db.prepare("SELECT * FROM listings WHERE id = ?").get(result.lastInsertRowid);
   res.status(201).json({ success: true, data: listing });
@@ -330,7 +318,7 @@ app.post("/api/listings", requireOwnerOrAdmin, (req, res) => {
 
 app.get("/api/business/dashboard", requireVerifiedBusinessOwner, (req, res) => {
   const listings = db.prepare(`
-    SELECT id, name, category, location, price, description, image, phone, email, rating,
+    SELECT id, name, category, category_label, location, price, price_label, description, image, phone, email, rating,
       latitude, longitude, status, created_at, updated_at
     FROM listings WHERE user_id = ? ORDER BY created_at DESC
   `).all(req.user.id);
@@ -347,8 +335,8 @@ app.put("/api/business/listings/:id", requireVerifiedBusinessOwner, (req, res) =
   const errors = validateListing(req.body);
   if (errors.length) return res.status(400).json({ success: false, errors });
   const result = db.prepare(`
-    UPDATE listings SET name = ?, category = ?, location = ?, price = ?, description = ?,
-      image = ?, phone = ?, email = ?, latitude = ?, longitude = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+    UPDATE listings SET name = ?, category = ?, category_label = ?, location = ?, price = ?, price_label = ?, description = ?,
+      image = ?, phone = ?, email = ?, latitude = ?, longitude = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ? AND user_id = ?
   `).run(...listingValues(req.body), Number(req.params.id), req.user.id);
   if (!result.changes) return res.status(404).json({ success: false, message: "Your listing was not found." });
@@ -370,7 +358,7 @@ app.delete("/api/business/listings/:id", requireVerifiedBusinessOwner, (req, res
 
 app.get("/api/tourist/dashboard", requireTourist, (req, res) => {
   const favorites = db.prepare(`
-    SELECT listings.id, listings.name, listings.category, listings.location, listings.price,
+    SELECT listings.id, listings.name, listings.category, listings.category_label, listings.location, listings.price, listings.price_label,
       listings.description, listings.image, listings.rating, tourist_favorites.created_at AS saved_at
     FROM tourist_favorites
     JOIN listings ON listings.id = tourist_favorites.listing_id
@@ -563,8 +551,11 @@ app.post("/api/admin/listings", requireAdmin, (req, res) => {
   const values = listingValues(req.body);
   const status = req.body.status || "approved";
   const result = db.prepare(`
-    INSERT INTO listings (name, category, location, price, description, image, phone, email, status, user_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
+    INSERT INTO listings (
+      name, category, category_label, location, price, price_label, description, image, phone,
+      email, latitude, longitude, status, user_id
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)
   `).run(...values, status);
   res.status(201).json({
     success: true,
@@ -576,8 +567,8 @@ app.put("/api/admin/listings/:id", requireAdmin, (req, res) => {
   const errors = validateListing(req.body);
   if (errors.length) return res.status(400).json({ success: false, errors });
   const result = db.prepare(`
-    UPDATE listings SET name = ?, category = ?, location = ?, price = ?, description = ?,
-      image = ?, phone = ?, email = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+    UPDATE listings SET name = ?, category = ?, category_label = ?, location = ?, price = ?, price_label = ?, description = ?,
+      image = ?, phone = ?, email = ?, latitude = ?, longitude = ?, status = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `).run(...listingValues(req.body), req.body.status || "pending", Number(req.params.id));
   if (!result.changes) return res.status(404).json({ success: false, message: "Listing not found." });

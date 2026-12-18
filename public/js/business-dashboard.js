@@ -56,7 +56,7 @@ function renderDashboard() {
   target.innerHTML = `<table class="admin-table">
     <thead><tr><th>Listing</th><th>Status</th><th>Last updated</th><th>Actions</th></tr></thead>
     <tbody>${dashboardData.listings.map(listing => `<tr>
-      <td><strong>${escapeHtml(listing.name)}</strong><small>${escapeHtml(listing.category)} · ${escapeHtml(listing.location)}</small></td>
+      <td><strong>${escapeHtml(listing.name)}</strong><small>${escapeHtml(listing.category_label || listing.category)} · ${escapeHtml(listing.location)}</small></td>
       <td><span class="status-pill status-${escapeHtml(listing.status)}">${escapeHtml(listing.status)}</span></td>
       <td>${escapeHtml(listing.updated_at || listing.created_at)}</td>
       <td class="table-actions">
@@ -82,8 +82,10 @@ function openListingDialog(listing) {
     Object.entries({
       name: listing.name,
       category: listing.category,
+      category_label: listing.category_label,
       location: listing.location,
       price: listing.price,
+      price_label: listing.price_label,
       phone: listing.phone,
       email: listing.email,
       image: listing.image,
@@ -149,15 +151,6 @@ document.getElementById("ownerListings").addEventListener("click", async event =
   }
 });
 
-document.getElementById("businessLogout").addEventListener("click", async () => {
-  try {
-    await api("/api/auth/logout", { method: "POST" });
-    window.location.href = "login.html";
-  } catch (error) {
-    showMessage(error.message, true);
-  }
-});
-
 async function initialize() {
   let user;
   try {
@@ -175,7 +168,6 @@ async function initialize() {
     return;
   }
 
-  document.getElementById("businessOwnerName").textContent = user.businessName || user.fullName;
   try {
     await refreshDashboard();
   } catch (error) {

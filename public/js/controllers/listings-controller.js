@@ -3,7 +3,7 @@
  * Connects the model (data) and view (DOM)
  */
 
-import { getAllListings, getListingsByCategory, listingsReady } from "../models/listings-model.js";
+import { getAllListings, getListingsByCategory, listingsReady, searchListings } from "../models/listings-model.js";
 import { renderListings } from "../views/listings-view.js";
 import { sortListings } from "../services/search-service.js";
 
@@ -11,6 +11,12 @@ import { sortListings } from "../services/search-service.js";
 const listingsGrid = document.getElementById("listingsGrid");
 const filterButtons = document.querySelectorAll(".filter-btn");
 const categoryCards = document.querySelectorAll(".category-card");
+const searchInput = document.getElementById("searchInput");
+const requestedSearch = new URLSearchParams(window.location.search).get("search") || "";
+
+if (searchInput && requestedSearch) {
+  searchInput.value = requestedSearch;
+}
 
 const requestedCategory = new URLSearchParams(window.location.search).get("category")
   || window.location.hash.slice(1);
@@ -25,10 +31,17 @@ let currentSort = "name"; // default sort
  * Render listings to the grid
  */
 function render() {
+  if (!listingsGrid) return;
+
   // Get current filtered listings
-  let filtered = currentCategory !== "all"
-    ? getListingsByCategory(currentCategory)
-    : getAllListings();
+  const query = searchInput ? searchInput.value.trim() : "";
+  let filtered = query
+    ? searchListings(query)
+    : currentCategory !== "all" ? getListingsByCategory(currentCategory) : getAllListings();
+
+  if (query && currentCategory !== "all") {
+    filtered = filtered.filter(listing => listing.category === currentCategory);
+  }
 
   // Apply sorting
   if (currentSort) {

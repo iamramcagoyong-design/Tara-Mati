@@ -13,10 +13,18 @@ export function formatPrice(value) {
   }).format(value);
 }
 
+export function formatListingPrice(listing) {
+  return listing.price_label || formatPrice(listing.price);
+}
+
 // Helper to get category display name
 export function getCategoryName(categoryId) {
   const category = categories.find(c => c.id === categoryId);
   return category ? category.name : categoryId;
+}
+
+export function getListingCategoryLabel(listing) {
+  return listing.category_label || getCategoryName(listing.category);
 }
 
 // Render a single listing card into a container
@@ -38,7 +46,7 @@ export function renderListingCard(listing) {
 
   const category = document.createElement("div");
   category.className = "category";
-  category.textContent = getCategoryName(listing.category);
+  category.textContent = getListingCategoryLabel(listing);
 
   const location = document.createElement("div");
   location.className = "location";
@@ -50,7 +58,7 @@ export function renderListingCard(listing) {
 
   const price = document.createElement("div");
   price.className = "price";
-  price.textContent = formatPrice(listing.price);
+  price.textContent = formatListingPrice(listing);
 
   const button = document.createElement("button");
   button.className = "listing-card-btn";
@@ -122,16 +130,31 @@ export function renderListingDetails(listing, container) {
     container.appendChild(no);
     return;
   }
+
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[character]);
+  const rating = Number(listing.rating);
+  const metaItems = [
+    ["Price", formatListingPrice(listing)],
+    ["Phone", listing.phone],
+    ["Email", listing.email],
+    ["Rating", Number.isFinite(rating) && rating > 0 ? `⭐ ${rating}` : ""]
+  ].filter(([, value]) => value);
+
   const html = `
-    <h1>${listing.name}</h1>
-    <span class="category-badge">${getCategoryName(listing.category)}</span>
-    <div class="location-info">📍 ${listing.location}</div>
-    <div class="description">${listing.description}</div>
+    <h1>${escapeHtml(listing.name)}</h1>
+    <span class="category-badge">${escapeHtml(getListingCategoryLabel(listing))}</span>
+    <div class="location-info">📍 ${escapeHtml(listing.location)}</div>
+    <div class="description">${escapeHtml(listing.description)}</div>
     <div class="listing-meta">
-      <div class="meta-item"><span class="meta-label">Price</span><span class="meta-value">${formatPrice(listing.price)}</span></div>
-      <div class="meta-item"><span class="meta-label">Phone</span><span class="meta-value">${listing.phone || "N/A"}</span></div>
-      <div class="meta-item"><span class="meta-label">Email</span><span class="meta-value">${listing.email || "N/A"}</span></div>
-      <div class="meta-item"><span class="meta-label">Rating</span><span class="meta-value">⭐ ${listing.rating}</span></div>
+      ${metaItems.map(([label, value]) => `
+        <div class="meta-item"><span class="meta-label">${escapeHtml(label)}</span><span class="meta-value">${escapeHtml(value)}</span></div>
+      `).join("")}
     </div>
   `;
   container.innerHTML = html;

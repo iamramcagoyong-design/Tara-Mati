@@ -1,3 +1,5 @@
+import { formatListingPrice, getListingCategoryLabel } from "./views/listings-view.js";
+
 const message = document.getElementById("touristMessage");
 let dashboardData;
 
@@ -46,7 +48,7 @@ function createFavoriteCard(listing) {
   title.textContent = listing.name;
   const category = document.createElement("div");
   category.className = "category";
-  category.textContent = listing.category.replace(/-/g, " ");
+  category.textContent = getListingCategoryLabel(listing);
   const location = document.createElement("div");
   location.className = "location";
   location.textContent = `📍 ${listing.location}`;
@@ -55,10 +57,7 @@ function createFavoriteCard(listing) {
   description.textContent = listing.description || "";
   const price = document.createElement("div");
   price.className = "price";
-  price.textContent = new Intl.NumberFormat("en-PH", {
-    style: "currency",
-    currency: "PHP"
-  }).format(listing.price);
+  price.textContent = formatListingPrice(listing);
 
   const actions = document.createElement("div");
   actions.className = "tourist-card-actions";
@@ -79,7 +78,6 @@ function createFavoriteCard(listing) {
 }
 
 function renderDashboard() {
-  document.getElementById("touristName").textContent = dashboardData.user.fullName;
   document.getElementById("touristEmail").textContent = dashboardData.user.email;
 
   document.getElementById("touristStats").innerHTML = `
@@ -132,15 +130,6 @@ document.getElementById("savedPlaces").addEventListener("click", async event => 
   } catch (error) {
     showMessage(error.message, true);
     button.disabled = false;
-  }
-});
-
-document.getElementById("touristLogout").addEventListener("click", async () => {
-  try {
-    await api("/api/auth/logout", { method: "POST" });
-    window.location.href = "login.html";
-  } catch (error) {
-    showMessage(error.message, true);
   }
 });
 

@@ -41,8 +41,10 @@ function initializeDatabase() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
       category TEXT NOT NULL,
+      category_label TEXT,
       location TEXT NOT NULL,
       price REAL NOT NULL DEFAULT 0,
+      price_label TEXT,
       description TEXT,
       image TEXT,
       phone TEXT,
@@ -95,11 +97,18 @@ function initializeDatabase() {
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS app_migrations (
+      name TEXT PRIMARY KEY,
+      applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   const listingColumns = new Set(db.pragma("table_info(listings)").map(column => column.name));
+  if (!listingColumns.has("category_label")) db.exec("ALTER TABLE listings ADD COLUMN category_label TEXT");
   if (!listingColumns.has("latitude")) db.exec("ALTER TABLE listings ADD COLUMN latitude REAL");
   if (!listingColumns.has("longitude")) db.exec("ALTER TABLE listings ADD COLUMN longitude REAL");
+  if (!listingColumns.has("price_label")) db.exec("ALTER TABLE listings ADD COLUMN price_label TEXT");
 
   const submissionColumns = new Set(db.pragma("table_info(submissions)").map(column => column.name));
   if (!submissionColumns.has("latitude")) db.exec("ALTER TABLE submissions ADD COLUMN latitude REAL");
